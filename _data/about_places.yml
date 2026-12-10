@@ -109,8 +109,18 @@
 
 # ASIA — Thailand
 - { name: Bangkok, country: TH, lat: 13.7563, lon: 100.5018, kind: visited }
+- { name: Pattaya, country: TH, lat: 12.9236, lon: 100.8825, kind: visited }
+- { name: Chiang Mai, country: TH, lat: 18.7883, lon: 98.9853, kind: visited }
+- { name: Chiang Rai, country: TH, lat: 19.9105, lon: 99.8406, kind: visited }
 - { name: Krabi, country: TH, lat: 8.0863, lon: 98.9063, kind: visited }
 - { name: Phi Phi Islands, country: TH, lat: 7.7400, lon: 98.7770, kind: visited }
+
+# ASIA — Vietnam
+- { name: Hanoi, country: VN, lat: 21.0285, lon: 105.8542, kind: visited }
+- { name: Ninh Binh, country: VN, lat: 20.2506, lon: 105.9745, kind: visited }
+- { name: Cat Ba, country: VN, lat: 20.7260, lon: 107.0480, kind: visited }
+- { name: Ho Chi Minh City, country: VN, lat: 10.7769, lon: 106.7009, kind: visited }
+- { name: Phu Quoc, country: VN, lat: 10.2270, lon: 103.9670, kind: visited }
 
 # ASIA — Indonesia (Bali & Lombok)
 - { name: Ubud, country: ID, lat: -8.5069, lon: 115.2625, kind: visited }

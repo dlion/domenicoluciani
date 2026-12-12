@@ -2,6 +2,8 @@
 layout: default
 title: Tags
 permalink: /tags/
+updated: 2025-10-04
+summary: "Browse articles by topic"
 hide_progress: true
 ---
 

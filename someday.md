@@ -2,6 +2,8 @@
 layout: page
 title: Someday 📋
 permalink: /someday/
+updated: 2026-01-21
+summary: "I finally saw the Northern Lights"
 ---
 
 Things you someday would like to achieve, accomplish, explore, experience, create, learn, understand

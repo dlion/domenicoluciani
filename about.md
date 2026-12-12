@@ -2,6 +2,8 @@
 layout: page
 title: About
 permalink: /about/
+updated: 2026-07-19
+summary: "Explore my work and travel map"
 extra_css: [about, timeline]
 cdn_css:
   - https://unpkg.com/leaflet@1.9.4/dist/leaflet.css

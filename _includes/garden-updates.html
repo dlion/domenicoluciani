@@ -61,12 +61,24 @@
     {% endcase %}
     <section aria-labelledby="garden-{{ key }}">
       <header>
-        <h3 id="garden-{{ key }}"><a href="{{ section_url | relative_url }}">
+        <h3 id="garden-{{ key }}">
           <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="{{ site.data.garden_icons[key] }}"/></svg>
-          {{ key | capitalize }}</a></h3>
+          {{ key | capitalize }}</h3>
         <time datetime="{{ parts.first }}">{{ parts.first | date: '%-d %b %Y' }}</time>
       </header>
-      <a class="garden-entry" href="{{ target | relative_url }}">{{ caption | escape }}</a>
+      {% comment %}Allow Markdown emphasis only. Do not nest links or other markup in the entry link.{% endcomment %}
+      {% assign label = caption | escape %}
+      {% if caption contains '**' %}
+        {% assign formatted = label | markdownify | strip | remove: '<p>' | remove: '</p>' %}
+        {% assign remainder = formatted | remove: '<strong>' | remove: '</strong>' %}
+        {% unless remainder contains '<' %}
+          {% assign label = formatted %}
+        {% endunless %}
+      {% endif %}
+      <a class="garden-entry" href="{{ target | relative_url }}">
+        <span>{{ label }}</span>
+        <svg class="ink-arrow" aria-hidden="true" width="29" height="18" viewBox="0 0 30 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M2 11Q12 8 27 9M20 3Q23 6 28 9Q24 10 20 15"/></svg>
+      </a>
     </section>
   {% endfor %}
   </div>

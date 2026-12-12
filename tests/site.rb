@@ -77,12 +77,15 @@ end
 
 updates = doc('index.html').css('.garden-sections section')
 check(updates.size == 2, 'Expected two garden sections')
-check(updates.map { |s| s.at_css('h3 a')['href'] }.uniq.size == 2, 'Repeated section')
+check(updates.map { |s| s.at_css('h3')['id'] }.uniq.size == 2, 'Repeated section')
 dates = updates.map { |s| Date.iso8601(s.at_css('time')['datetime']) }
 check(dates == dates.sort.reverse, 'Garden updates out of order')
 updates.each do |section|
   check(!section.at_css('svg path')['d'].empty?, 'Missing section icon')
-  link = section.at_css('.garden-entry')
+  check(section.css('a').size == 1, 'Expected one link per update')
+  link = section.at_css('a.garden-entry')
+  check(link && link.at_css('.ink-arrow'), 'Missing garden entry or arrow')
+  check(!link.text.include?('**'), 'Unrendered Markdown in garden entry')
   path, anchor = link['href'].split('#')
   check(!link.text.strip.empty?, 'Empty update')
   check(doc(path).at_css("[id='#{anchor}']"), "Missing #{anchor}") if anchor

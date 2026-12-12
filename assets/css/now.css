@@ -1,5 +1,18 @@
 /* Now page (scoped) */
 
+.page-content > .now-intro {
+  margin: -.85rem 0 1.5rem;
+  font: .875rem/1.55 Inter, system-ui, sans-serif;
+  color: var(--muted);
+}
+
+.now-intro span { display: inline-block; }
+.now-intro a:not(:hover):not(:focus-visible) {
+  color: inherit;
+  text-decoration-color: var(--border);
+  text-underline-offset: .2em;
+}
+
 /* Card styling and crop for any image inside the Now timeline */
 .timeline .timeline-body img {
   border-radius: 12px;

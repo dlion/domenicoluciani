@@ -6,10 +6,8 @@ hide_progress: true
 updated: 2025-10-04
 extra_css: [timeline, now]
 ---
-> This is a “now” page — a snapshot of what I’m doing at the moment.    
-> _Inspired by the [nownownow.com](https://nownownow.com/about) movement._
 
----
+<p class="now-intro">What I’m up to these days. <span>Inspired by <a href="https://nownownow.com/about">nownownow.com</a>.</span></p>
 
 {% assign base_timeline = site.data.now.timeline | default: site.now.timeline %}
 {% if base_timeline %}

@@ -74,4 +74,18 @@ Dir.mktmpdir do |dir|
     check(!system(script, '!', err: File::NULL), 'Accepted empty slug')
   end
 end
-puts "#{urls.size} URLs, #{articles.size} articles, #{notes.size} notes, RSS and draft checks passed"
+
+updates = doc('index.html').css('.garden-sections section')
+check(updates.size == 2, 'Expected two garden sections')
+check(updates.map { |s| s.at_css('h3 a')['href'] }.uniq.size == 2, 'Repeated section')
+dates = updates.map { |s| Date.iso8601(s.at_css('time')['datetime']) }
+check(dates == dates.sort.reverse, 'Garden updates out of order')
+updates.each do |section|
+  check(!section.at_css('svg path')['d'].empty?, 'Missing section icon')
+  link = section.at_css('.garden-entry')
+  path, anchor = link['href'].split('#')
+  check(!link.text.strip.empty?, 'Empty update')
+  check(doc(path).at_css("[id='#{anchor}']"), "Missing #{anchor}") if anchor
+end
+check(doc('page/2/').css('.garden-log').empty?, 'Updates repeated in archive')
+puts "#{urls.size} URLs, #{articles.size} articles, #{notes.size} notes, RSS, garden and draft checks passed"

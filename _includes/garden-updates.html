@@ -1,0 +1,74 @@
+{% comment %}One candidate per section. Match the gallery’s tie-break for same-day photos.{% endcomment %}
+{% assign garden_dates = '' | split: '' %}
+{% assign garden_photo = nil %}
+{% for picture in site.data.photos %}
+  {% if picture.date and (garden_photo == nil or picture.date >= garden_photo.date) %}
+    {% assign garden_photo = picture %}
+  {% endif %}
+{% endfor %}
+{% assign garden_now = site.data.now.timeline | sort: 'date' | last %}
+{% assign garden_note = site.data.notes | sort: 'date' | last %}
+{% assign garden_bookmark = site.tags.bookmarks | first %}
+{% for icon in site.data.garden_icons %}
+  {% assign key = icon[0] %}
+  {% assign section_url = '/' | append: key | append: '/' %}
+  {% case key %}
+    {% when 'photos' %}{% assign stamp = garden_photo.date %}
+    {% when 'now' %}{% assign stamp = garden_now.date %}
+    {% when 'notes' %}{% assign stamp = garden_note.date %}
+    {% when 'bookmarks' %}{% assign stamp = garden_bookmark.updated | default: garden_bookmark.date %}
+    {% else %}
+      {% assign info = site.pages | where: 'url', section_url | first %}
+      {% assign stamp = info.updated %}
+  {% endcase %}
+  {% if stamp %}
+    {% assign record = stamp | date: '%Y-%m-%d' | append: '|' | append: key %}
+    {% assign garden_dates = garden_dates | push: record %}
+  {% endif %}
+{% endfor %}
+{% assign latest = garden_dates | sort | reverse %}
+{% if latest.size > 0 %}
+<aside class="garden-log" aria-labelledby="garden-heading">
+  <h2 id="garden-heading" class="home-section-title"><svg width="28" height="30" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 30Q17 21 16 15Q16 10 21 7M15.9 17C15 9 10 7 2 7.5C3.6 14 8 18 15.9 17ZM16.3 14C16 6 22 2 30 2Q28 14 16.3 14ZM15 24Q17 16 28 17Q25 25 15 24Z"/>
+<path d="M5 31Q12 29 21 30M10 12l5 4m5 5 4-2" stroke-width="1.35"/></svg>Garden updates</h2>
+  <div class="garden-sections">
+  {% for record in latest limit: 2 %}
+    {% assign parts = record | split: '|' %}
+    {% assign key = parts.last %}
+    {% assign section_url = '/' | append: key | append: '/' %}
+    {% assign target = section_url %}
+    {% case key %}
+      {% when 'photos' %}
+        {% assign file = garden_photo.src | default: garden_photo.image | split: '/' | last | split: '.' | first %}
+        {% assign anchor = 'photo-' | append: file | slugify %}
+        {% assign target = section_url | append: '#' | append: anchor %}
+        {% assign caption = garden_photo.summary | default: garden_photo.location | default: garden_photo.place | default: 'Latest photo' %}
+      {% when 'now' %}
+        {% assign anchor = garden_now.date | date: '%Y%m%d' %}
+        {% assign target = section_url | append: '#now-' | append: anchor %}
+        {% assign caption = garden_now.summary | default: 'What I’m up to these days' %}
+      {% when 'notes' %}
+        {% assign anchor = garden_note.id | slugify %}
+        {% assign target = section_url | append: '#' | append: anchor %}
+        {% assign caption = garden_note.summary | default: garden_note.content | strip_html | strip | truncate: 64 %}
+      {% when 'bookmarks' %}
+        {% assign target = garden_bookmark.url %}
+        {% assign caption = garden_bookmark.title %}
+      {% else %}
+        {% assign info = site.pages | where: 'url', section_url | first %}
+        {% assign caption = info.summary | default: info.title %}
+    {% endcase %}
+    <section aria-labelledby="garden-{{ key }}">
+      <header>
+        <h3 id="garden-{{ key }}"><a href="{{ section_url | relative_url }}">
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="{{ site.data.garden_icons[key] }}"/></svg>
+          {{ key | capitalize }}</a></h3>
+        <time datetime="{{ parts.first }}">{{ parts.first | date: '%-d %b %Y' }}</time>
+      </header>
+      <a class="garden-entry" href="{{ target | relative_url }}">{{ caption | escape }}</a>
+    </section>
+  {% endfor %}
+  </div>
+</aside>
+{% endif %}

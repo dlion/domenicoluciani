@@ -14,7 +14,7 @@ extra_css: [timeline, now]
 {% assign timeline_entries = base_timeline | sort: "date" | reverse %}
 <ol class="timeline">
   {% for entry in timeline_entries %}
-  <li class="timeline-item">
+  <li class="timeline-item" id="now-{{ entry.date | date: '%Y%m%d' }}">
     <div class="timeline-dot" aria-hidden="true"></div>
     <div class="timeline-body">
       <div class="timeline-head">

@@ -80,8 +80,17 @@ hide_progress: true
 {% if invalid_page %}
   {% include not-found.html %}
 {% else %}
+{% if paginator.page == 1 or paginator == nil %}
+  {% include garden-updates.html %}
+{% endif %}
 <section class="post-list">
-  <h2 class="visually-hidden">Latest posts</h2>
+  {% if paginator.page == 1 or paginator == nil %}
+    <h2 class="home-section-title"><svg width="28" height="30" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 28C9 23 14 17 24 9M9 23C8 16 11 9 19 6Q24 4 30 3Q29 10 26 15L20 17L24 18Q19 24 9 23Z"/>
+<path d="M4 31Q12 29 24 30M14 18L15 13" stroke-width="1.35"/></svg>Latest articles</h2>
+  {% else %}
+    <h2 class="visually-hidden">Latest posts</h2>
+  {% endif %}
 {% for post in page_posts %}
     <article class="post-card">
       <h2 class="post-card-title">

@@ -104,8 +104,8 @@ It was an amazing experience I'd try again in the future.
 * Pack: [https://github.com/buildpacks/pack/commits?author=dlion](https://github.com/buildpacks/pack/commits?author=dlion)
 * lifecycle: [https://github.com/buildpacks/lifecycle/commits?author=dlion](https://github.com/buildpacks/lifecycle/commits?author=dlion)
 * samples: [https://github.com/buildpacks/samples/commits?author=dlion]( https://github.com/buildpacks/samples/commits?author=dlion)
-* imgutil: [https://github.com/buildpacks/imgutil/commits?author=dlion]([https://github.com/buildpacks/imgutil/commits?author=dlion)
-* docs: [https://github.com/buildpacks/docs/commits?author=dlion]([https://github.com/buildpacks/docs/commits?author=dlion)
+* imgutil: [https://github.com/buildpacks/imgutil/commits?author=dlion](https://github.com/buildpacks/imgutil/commits?author=dlion)
+* docs: [https://github.com/buildpacks/docs/commits?author=dlion](https://github.com/buildpacks/docs/commits?author=dlion)
 * RFCs: [https://github.com/buildpacks/rfcs/commits?author=dlion](https://github.com/buildpacks/rfcs/commits?author=dlion)
 
 I led and facilitated a [user journey mapping](https://tanzu.vmware.com/developer/practices/journey-map/) session with some our users about a [flatten feature](https://github.com/buildpacks/rfcs/pull/290), it was really interesting getting feedback from our users, shaping the functionality based on their feedback and of course, I was happy to have put my facilitation skills to help the project.

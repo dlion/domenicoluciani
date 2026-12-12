@@ -54,7 +54,7 @@ What we often see in this situation is that people will work more hours, increas
 
 ![less_timeline_less_scope_more_people]({{ '/assets/images/posts/less_timeline_less_scope_more_people.png' | relative_url }})
 
-But be careful with that, because the [adding people](/2025/11/14/software-project-physics.html#adding-people) parenthesis is still valid, **making people work more hours can introduce bugs and make them less efficient and productive**.
+But be careful with that, because the [adding people](#adding-people) parenthesis is still valid, **making people work more hours can introduce bugs and make them less efficient and productive**.
 
 ### Adding people
 

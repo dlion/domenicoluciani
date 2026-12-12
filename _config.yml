@@ -80,15 +80,13 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
+  - scripts
+  - tests
 
 # Copy dot-directories like .well-known to the output
 include:
   - .well-known
 
-# Social preview defaults (used for og:image dimensions)
-social_preview:
-  default_width: 1200
-  default_height: 630
 
 # Twitter card type — ensure large image card
 twitter:

@@ -128,6 +128,7 @@ updated: 2025-05-10
 Notes
 - Hero image: local paths are resolved via `relative_url`. Remote Unsplash/Pexels images get automatic `srcset` for responsive loading.
 - Drafts & scheduled posts:
+  - Run `scripts/new-post.sh "CI/CD & observability"` from the repository root. Preview with `bundle exec jekyll serve --drafts`. To publish, fill in description and tags, then move the file to `_posts/YYYY-MM-DD-slug.md`.
   - You can create `_drafts/your-post.md` (no date). It won’t be published by GitHub Pages.
   - Or keep posts under `_posts/` and add `published: false` to hide them.
   - To schedule a post, set a future `date:`. GitHub Pages only publishes when the date is reached (default `future: false`).
@@ -259,6 +260,11 @@ Troubleshooting
 - “Mermaid renders as text after theme switch” — handled automatically; ensure the fenced block uses `mermaid`.
 - “Bad badge path” — badge paths are under `assets/images/notai/`; edit `_includes/human-badge.html` if you rename them.
 - Clean build: `bundle exec jekyll clean && bundle exec jekyll serve`.
+
+Local checks
+------------
+
+Run `JEKYLL_ENV=production bundle exec jekyll build`, then `bundle exec ruby tests/site.rb` and `node tests/search.cjs`. Each manual entry in `_data/notes.yml` needs a unique immutable slug in `id`. Keep that ID when changing dates. For new local covers add the actual pixel dimensions to `_data/cover_sizes.yml`; unknown sizes are omitted. External images can set both social_image_width and social_image_height.
 
 Bluesky Notes Sync
 ------------------

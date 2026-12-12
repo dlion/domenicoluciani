@@ -1284,7 +1284,6 @@ html[data-theme='dark'] .human-badge-dark { display: inline-block; }
   .site-ads { padding-inline: 16px; margin-bottom: 32px; }
 
   .related-split { margin-left: 0; margin-right: 0; padding: 2.6rem 0; }
-  .related-split-grid { grid-template-columns: 1fr; }
   .related-split-card { min-height: 320px; }
   .related-split-media { min-height: 320px; }
   .related-split-card { border-left: 0; border-right: 0; }
@@ -1541,4 +1540,17 @@ a {
 
 a:hover {
   color: color-mix(in srgb, var(--link) 88%, var(--text) 12%);
+}
+
+/* Keep prose readable without narrowing code, figures or tables. */
+.post-content > :is(p,ul,ol,blockquote) { max-width: 68ch; }
+main :is(p,li,a,td,h2,h3,code) { overflow-wrap: anywhere; }
+main pre code { overflow-wrap: normal; }
+main pre { max-width: 100%; overflow-x: auto; }
+.search-options { flex-wrap: wrap; }
+@media (max-width: 780px) {
+  .related-split { margin-inline: 0; }
+  .related-split-grid { grid-template-columns: minmax(0,1fr); }
+  .related-split-card:is(.related-slot-0,.related-slot-1) { grid-column: 1; }
+  .related-split-body, .related-copy { min-width: 0; }
 }

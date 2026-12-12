@@ -142,20 +142,31 @@
     activeCard = card;
   };
 
-  const openViewer = (card) => {
+  const openViewer = (card, fromUrl = false) => {
     if (!viewer || !card) return;
     if (!visibleCards.includes(card)) visibleCards = cards.filter((item) => !item.classList.contains('is-hidden'));
     renderViewer(card);
     document.body.classList.add('photo-viewer-open');
     if (typeof viewer.showModal === 'function' && !viewer.open) viewer.showModal();
     else viewer.setAttribute('open', '');
-    const url = new URL(window.location.href);
-    url.hash = card.id;
-    window.history.replaceState(null, '', url);
+    if (!fromUrl) {
+      const url = new URL(window.location.href);
+      url.hash = card.id;
+      window.history.pushState({ photoViewer: true }, '', url);
+    }
   };
 
-  const closeViewer = () => {
+  const closeViewer = (fromUrl = false) => {
     if (!viewer) return;
+    if (!fromUrl) {
+      if (window.history.state?.photoViewer) {
+        window.history.back();
+        return;
+      }
+      const url = new URL(window.location.href);
+      url.hash = '';
+      window.history.replaceState(null, '', url);
+    }
     document.body.classList.remove('photo-viewer-open');
     if (typeof viewer.close === 'function' && viewer.open) viewer.close();
     else viewer.removeAttribute('open');
@@ -172,7 +183,7 @@
     renderViewer(visibleCards[nextIndex]);
     const url = new URL(window.location.href);
     url.hash = visibleCards[nextIndex].id;
-    window.history.replaceState(null, '', url);
+    window.history.replaceState(window.history.state, '', url);
   };
 
   const initialState = readUrlState();
@@ -211,6 +222,11 @@
 
   cards.forEach((card) => {
     const button = card.querySelector('[data-photo-open]');
+    card.querySelector('.photo-permalink')?.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openViewer(card);
+    });
     if (button) button.addEventListener('click', () => openViewer(card));
   });
 
@@ -221,7 +237,7 @@
     });
   }
 
-  if (viewerClose) viewerClose.addEventListener('click', closeViewer);
+  if (viewerClose) viewerClose.addEventListener('click', () => closeViewer());
   if (viewerPrevious) viewerPrevious.addEventListener('click', () => moveViewer(-1));
   if (viewerNext) viewerNext.addEventListener('click', () => moveViewer(1));
   if (viewerCopy) {
@@ -254,12 +270,16 @@
     if (event.key === 'ArrowRight') moveViewer(1);
   });
 
-  const hashCard = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
-  if (hashCard && hashCard.classList.contains('photo-card')) openViewer(hashCard);
+  function syncViewer() {
+    const card = document.getElementById(window.location.hash.slice(1));
+    if (card && cards.includes(card)) openViewer(card, true);
+    else if (viewer?.open) closeViewer(true);
+  }
 
+  syncViewer();
   window.addEventListener('popstate', () => {
-    const state = readUrlState();
-    setControls(state);
+    setControls(readUrlState());
     applyFilters(false);
+    syncViewer();
   });
 })();

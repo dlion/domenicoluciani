@@ -1,0 +1,27 @@
+---
+layout: null
+sitemap: false
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{% for doc in site.documents %}
+  {% if doc.output != false and doc.sitemap != false %}
+  <url><loc>{{ doc.url | absolute_url | xml_escape }}</loc><lastmod>{{ doc.last_modified_at | default: doc.date | date_to_xmlschema }}</lastmod></url>
+  {% endif %}
+{% endfor %}
+{% comment %}The paginator includes bookmarks, the homepage does not.{% endcomment %}
+{% assign count = 0 %}
+{% for post in site.posts %}
+  {% unless post.tags contains 'bookmarks' %}{% assign count = count | plus: 1 %}{% endunless %}
+{% endfor %}
+{% assign last = count | plus: site.paginate | minus: 1 | divided_by: site.paginate %}
+{% for item in site.html_pages %}
+  {% if item.sitemap == false or item.url == '/404.html' %}{% continue %}{% endif %}
+  {% assign parts = item.url | split: '/' %}
+  {% if parts[1] == 'page' %}
+    {% assign number = parts[2] | plus: 0 %}
+    {% if number > last %}{% continue %}{% endif %}
+  {% endif %}
+  <url><loc>{{ item.url | replace: '/index.html', '/' | absolute_url | xml_escape }}</loc></url>
+{% endfor %}
+</urlset>

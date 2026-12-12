@@ -25,7 +25,12 @@ permalink: /feed.xml
       {%- assign desc = post.description | default: post.excerpt | default: post.content | strip_html | truncate: 280 -%}
       <description>{{ desc | xml_escape }}</description>
       <content:encoded><![CDATA[
-{{ post.content | replace: ']]>', ']]]]><![CDATA[>' }}
+{%- assign root = '/' | absolute_url -%}
+{%- assign abs_href = 'href="' | append: root -%}
+{%- assign abs_src = 'src="' | append: root -%}
+{%- assign post_url = post.url | absolute_url -%}
+{%- assign fragment = 'href="' | append: post_url | append: '#' -%}
+{{ post.content | replace: 'href="//', 'href="https://' | replace: 'src="//', 'src="https://' | replace: 'href="/', abs_href | replace: 'src="/', abs_src | replace: 'href="#', fragment | replace: ']]>', ']]]]><![CDATA[>' }}
       ]]></content:encoded>
     </item>
     {%- endfor -%}

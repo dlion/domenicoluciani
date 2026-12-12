@@ -6,42 +6,23 @@ hide_progress: true
 ---
 <section class="search">
   <h1>Search</h1>
-  <input id="searchInput" class="search-input" type="search" placeholder="Search posts…"
-         aria-label="Search posts">
-  <div class="search-options">
-    <label class="search-option">
-      <input id="searchBookmarksToggle" type="checkbox">
-      Search only bookmarks
-    </label>
-    <label class="search-option">
-      <input id="searchNotesToggle" type="checkbox">
-      Search only notes
-    </label>
+  <input id="searchInput" class="search-input" type="search" placeholder="Search articles…"
+         aria-label="Search articles">
+  <div class="search-options" role="radiogroup" aria-label="Search in">
+    <label class="search-option"><input name="scope" type="radio" value="posts" checked> Articles</label>
+    <label class="search-option"><input name="scope" type="radio" value="notes"> Notes</label>
+    <label class="search-option"><input name="scope" type="radio" value="bookmarks"> Bookmarks</label>
   </div>
-  <ul id="results" class="search-results"></ul>
+  <ul id="results" class="search-results" aria-live="polite"></ul>
 </section>
-
 <script>
-  // Tiny client-side search (same as before if you kept it) – just wiring to theme vars
   (function() {
-    var input = document.getElementById('searchInput');
-    var results = document.getElementById('results');
-    var bookmarksToggle = document.getElementById('searchBookmarksToggle');
-    var notesToggle = document.getElementById('searchNotesToggle');
-    if (results) {
-      results.setAttribute('aria-live', 'polite');
-    }
-
-    var sources = {
-      posts: null,
-      bookmarks: null,
-      notes: null
-    };
-    var loading = {
-      posts: false,
-      bookmarks: false,
-      notes: false
-    };
+    const input = document.getElementById('searchInput');
+    const results = document.getElementById('results');
+    const scopes = document.querySelectorAll('input[name="scope"]');
+    const indexes = new Map();
+    const normalize = value => String(value || '').trim().replace(/\s+/g, ' ');
+    let revision = 0;
     var urls = {
       posts: {{ "/posts.json" | relative_url | jsonify }},
       bookmarks: {{ "/bookmarks.json" | relative_url | jsonify }},
@@ -66,11 +47,10 @@ hide_progress: true
     function highlight(text, query) {
       if (!text) return '';
       if (!query) return escapeHtml(text);
-      var safeText = escapeHtml(text);
-      var re = new RegExp(escapeRegExp(query), 'ig');
-      return safeText.replace(re, function(match) {
-        return '<mark class="search-hit">' + match + '</mark>';
-      });
+      const pattern = new RegExp('(' + escapeRegExp(query) + ')', 'ig');
+      return text.split(pattern).map((part, i) => i % 2
+        ? '<mark class="search-hit">' + escapeHtml(part) + '</mark>'
+        : escapeHtml(part)).join('');
     }
 
     function buildSnippet(text, query, radius) {
@@ -93,7 +73,7 @@ hide_progress: true
       }
 
       if (!list.length) {
-        results.innerHTML = '<li class="search-empty">No articles/bookmarks/notes match <strong>&ldquo;' + escapeHtml(query) + '&rdquo;</strong>. Try another keyword.</li>';
+        results.innerHTML = '<li class="search-empty">No results for <strong>&ldquo;' + escapeHtml(query) + '&rdquo;</strong>. Try another keyword.</li>';
         return;
       }
 
@@ -118,7 +98,7 @@ hide_progress: true
         } else if (p.type === 'bookmark') {
           classes += ' is-bookmark';
         }
-        return '<li class="'+classes+'"><a href="'+p.url+'">'+titleHtml+'</a><div class="meta">'+p.date+whereHtml+'</div>'+descHtml+snippetHtml+'</li>';
+        return '<li class="'+classes+'"><a href="'+escapeHtml(p.url)+'">'+titleHtml+'</a><div class="meta">'+p.date+whereHtml+'</div>'+descHtml+snippetHtml+'</li>';
       }).join('');
     }
 
@@ -126,132 +106,64 @@ hide_progress: true
       return (list || []).map(function(item) {
         var tags = Array.isArray(item.tags) ? item.tags : [];
         return {
-          title: item.title || '',
+          title: normalize(item.title),
           url: item.url || '',
           date: item.date || '',
-          desc: item.description || '',
-          excerpt: item.excerpt || '',
-          content: item.content || '',
+          desc: normalize(item.description),
+          excerpt: normalize(item.excerpt),
+          content: normalize(item.content),
           type: type || item.type || 'post',
           tags: tags.map(function(tag) { return String(tag || '').toLowerCase(); })
         };
       });
     }
 
-    function loadIndex(kind, url, type) {
-      if (loading[kind]) return Promise.resolve();
-      loading[kind] = true;
-      return fetch(url)
-        .then(function(response) {
-          if (!response.ok) {
-            throw new Error('Search index unavailable');
-          }
+    function loadIndex(scope) {
+      if (!indexes.has(scope)) {
+        const request = fetch(urls[scope]).then(response => {
+          if (!response.ok) throw new Error('Index unavailable');
           return response.json();
-        })
-        .then(function(json) {
-          sources[kind] = normalizeData(json, type);
-        })
-        .catch(function() {
-          sources[kind] = [];
-        })
-        .finally(function() {
-          loading[kind] = false;
-        });
+        }).then(json => normalizeData(json, scope.slice(0, -1)))
+          .catch(error => {
+            indexes.delete(scope);
+            throw error;
+          });
+        indexes.set(scope, request);
+      }
+      return indexes.get(scope);
     }
 
-    function ensureData(scope, showLoading) {
-      var tasks = [];
-      if (scope === 'bookmarks') {
-        if (!sources.bookmarks) {
-          tasks.push(loadIndex('bookmarks', urls.bookmarks, 'bookmark'));
-        }
-      } else if (scope === 'notes') {
-        if (!sources.notes) {
-          tasks.push(loadIndex('notes', urls.notes, 'note'));
-        }
-      } else if (!sources.posts) {
-        tasks.push(loadIndex('posts', urls.posts, 'post'));
-      }
-      if (!tasks.length) return Promise.resolve();
-      if (showLoading) {
-        results.innerHTML = '<li class="search-empty">Loading search index…</li>';
-      }
-      return Promise.all(tasks).then(function() { return true; }, function() { return false; });
-    }
-
-    function buildData(scope) {
-      if (scope === 'bookmarks') {
-        return sources.bookmarks ? sources.bookmarks.slice() : [];
-      }
-      if (scope === 'notes') {
-        return sources.notes ? sources.notes.slice() : [];
-      }
-      return sources.posts ? sources.posts.slice() : [];
-    }
-
-    function getScope() {
-      if (bookmarksToggle && bookmarksToggle.checked) return 'bookmarks';
-      if (notesToggle && notesToggle.checked) return 'notes';
-      return 'posts';
-    }
-
-    function runSearch() {
-      var raw = input.value;
-      var q = raw.toLowerCase().trim();
-      if (!q) {
-        render([], '');
+    async function runSearch() {
+      const current = ++revision;
+      const scope = document.querySelector('input[name="scope"]:checked').value;
+      const label = 'Search ' + (scope === 'posts' ? 'articles' : scope);
+      input.placeholder = label + '…';
+      input.setAttribute('aria-label', label);
+      const query = normalize(input.value);
+      if (!query) return render([], '');
+      const term = query.toLowerCase();
+      results.innerHTML = '<li class="search-empty">Loading search index…</li>';
+      let data;
+      try {
+        data = await loadIndex(scope);
+      } catch {
+        if (current !== revision) return;
+        results.innerHTML = '<li class="search-empty">Could not load results. <button type="button">Retry</button></li>';
+        results.querySelector('button').addEventListener('click', runSearch);
         return;
       }
-
-      var scope = getScope();
-
-      ensureData(scope, true).then(function() {
-        var liveRaw = input.value;
-        var liveQ = liveRaw.toLowerCase().trim();
-        if (!liveQ) {
-          render([], '');
-          return;
-        }
-
-        var liveScope = getScope();
-        var data = buildData(liveScope);
-        var matches = data.reduce(function(acc, p) {
-          var titleHit = p.title.toLowerCase().indexOf(liveQ) > -1;
-          var descHit = p.desc && p.desc.toLowerCase().indexOf(liveQ) > -1;
-          var contentHit = p.content && p.content.toLowerCase().indexOf(liveQ) > -1;
-          if (titleHit || descHit || contentHit) {
-            acc.push({
-              post: p,
-              titleHit: titleHit,
-              descHit: descHit,
-              contentHit: contentHit
-            });
-          }
-          return acc;
-        }, []);
-        render(matches, liveRaw.trim());
-      });
+      if (current !== revision) return;
+      const matches = data.map(post => ({
+        post,
+        titleHit: post.title.toLowerCase().includes(term),
+        descHit: post.desc.toLowerCase().includes(term),
+        contentHit: post.content.toLowerCase().includes(term)
+      })).filter(hit => hit.titleHit || hit.descHit || hit.contentHit);
+      render(matches, query);
     }
 
-    ensureData('posts', false);
     input.addEventListener('input', runSearch);
-    if (bookmarksToggle) {
-      bookmarksToggle.addEventListener('change', function() {
-        if (bookmarksToggle.checked && notesToggle) {
-          notesToggle.checked = false;
-        }
-        runSearch();
-      });
-    }
-    if (notesToggle) {
-      notesToggle.addEventListener('change', function() {
-        if (notesToggle.checked && bookmarksToggle) {
-          bookmarksToggle.checked = false;
-        }
-        runSearch();
-      });
-    } else {
-      bookmarksToggle.addEventListener('change', runSearch);
-    }
+    scopes.forEach(control => control.addEventListener('change', runSearch));
+    window.addEventListener('pageshow', runSearch);
   })();
 </script>

@@ -84,14 +84,16 @@
   content: |
     So I discovered that I can't add a GitHub App to a CODEOWNERS file nor a team, which it means that despite my app can approve a PR, it can't bypass the CODEOWNERS check and merge the PR automatically.
 
-- date: 2026-02-04
+- id: '20260204-10'
+  date: 2026-02-04
   mood: "🌱"
   tags:
     - updates
   content: |
     I just updated the [now](/now) section, so have a look at this month update ✨
 
-- date: 2026-01-21
+- id: '20260121-11'
+  date: 2026-01-21
   mood: "🌱"
   tags:
     - updates
@@ -101,7 +103,8 @@
     Moreover, let's say tomorrow Instagram decides to explode and with it all my memories, I don't want to risk it, so today I decided to copy most of my pictures in the [/photos](/photos) section.
     Yes, I will keep doing my yearly backups but at the same time, I'm sure I will have them always online thanks to my garden.
 
-- date: 2026-01-21
+- id: '20260121-12'
+  date: 2026-01-21
   mood: "💭"
   tags:
     - travels
@@ -110,7 +113,8 @@
     I did see the northern lights, I climbed one of the biggest glacier in Europe and of course, I suffered the freezing cold 🥶, but it was totally worth it.   
     I'm going to update my [/someday](/someday) list now 🤩 (for the [/now](/now) you have to wait next month 😋)
 
-- date: 2026-01-09
+- id: '20260109-13'
+  date: 2026-01-09
   mood: "💭"
   tags:
     - travels
@@ -118,7 +122,8 @@
     In a few days I will be travelling to Iceland 🇮🇸 for the first time, it's January and I don't really know how cold it's going to be.   
     Am I excited? Yes. I want to see the northern lights, strongly YES. I'm cold just thinking about this trip? Also yes. Let's go.
 
-- date: 2026-01-09
+- id: '20260109-14'
+  date: 2026-01-09
   mood: "💭"
   tags:
     - rant
@@ -129,7 +134,8 @@
        
     Ah, **TIL**: To restart my OPPO Watch X2 I have to press simultaneously both buttons, and after 5 seconds the restart button will appear.
 
-- date: 2026-01-06
+- id: '20260106-15'
+  date: 2026-01-06
   mood: "✍️"
   tags:
     - post
@@ -137,7 +143,8 @@
   content: |
     I should definitely create a new blog post about how many things I added in this blog, and how it is becoming my real digital garden and not another tech blog.
     
-- date: 2026-01-06
+- id: '20260106-16'
+  date: 2026-01-06
   mood: "🌱"
   tags:
     - updates

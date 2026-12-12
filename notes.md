@@ -97,12 +97,7 @@ extra_js: [notes]
           {% assign current_month = note_month %}
         {% endif %}
 
-        {% if note.id and note.id != '' %}
-          {% assign note_id = note.id | slugify %}
-        {% else %}
-          {% capture note_seed %}{{ note.date | date: "%Y%m%d" }}-{{ forloop.index }}{% endcapture %}
-          {% assign note_id = note_seed | strip | slugify %}
-        {% endif %}
+        {% assign note_id = note.id | slugify %}
         {% assign mood = note.mood | default: "🌱" %}
         {% case mood %}
           {% when '💭' %}{% assign mood_label = 'Thought' %}
@@ -178,12 +173,7 @@ extra_js: [notes]
               <ul>
                 {% assign related_shown = 0 %}
                 {% for other in notes_sorted %}
-                  {% if other.id and other.id != '' %}
-                    {% assign other_id = other.id | slugify %}
-                  {% else %}
-                    {% capture other_seed %}{{ other.date | date: "%Y%m%d" }}-{{ forloop.index }}{% endcapture %}
-                    {% assign other_id = other_seed | strip | slugify %}
-                  {% endif %}
+                  {% assign other_id = other.id | slugify %}
                   {% if other_id != note_id and other.tags contains related_tag and related_shown < 2 %}
                     {% assign other_preview = other.content | markdownify | strip_html | strip_newlines | truncate: 108 %}
                     <li><a href="#{{ other_id }}">{{ other_preview }}</a></li>

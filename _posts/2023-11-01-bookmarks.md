@@ -20,4 +20,3 @@ layout: page
 - [Double Diamond To Help Define What The Real Problem Is - Aela School](https://aelaschool.com/en/userexperience/double-diamond-help-define-real-problem/)
 - [batteries - Wouldn't charging a lithium battery to 80% only defeat the purpose of putting the battery into longer use in the first place? - Electrical Engineering Stack Exchange](https://electronics.stackexchange.com/questions/623358/wouldnt-charging-a-lithium-battery-to-80-only-defeat-the-purpose-of-putting-th)
 - [TDD Outcomes - by Kent Beck - Software Design: Tidy First?](https://tidyfirst.substack.com/p/tdd-outcomes)
-- [New note](/note.html)

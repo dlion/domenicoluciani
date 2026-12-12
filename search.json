@@ -38,8 +38,7 @@ permalink: /search.json
     {% assign notes_sorted = notes_sorted | push: notes[idx] %}
   {% endfor %}
   {% for note in notes_sorted %}
-    {% assign note_seed = note.id | default: note.date | date: "%Y%m%d" | append: "-" | append: forloop.index %}
-    {% assign note_id = note_seed | slugify %}
+    {% assign note_id = note.id | slugify %}
     {% assign note_title = note.title | default: '' %}
     {% if note_title == '' %}
       {% assign note_date = note.date | date: "%d %b %Y" %}

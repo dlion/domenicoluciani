@@ -63,7 +63,7 @@
 
   document.addEventListener('click', function (e) {
     const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
     const id = a.getAttribute('href').slice(1);
     const target = document.getElementById(id);
     if (target) {
@@ -309,6 +309,13 @@
     toggle.addEventListener('click', function () {
       header.classList.toggle('open');
       syncNavA11y();
+    });
+    header.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && header.classList.contains('open')) {
+        header.classList.remove('open');
+        syncNavA11y();
+        toggle.focus();
+      }
     });
     nav.querySelectorAll('a').forEach(function (link) {
       link.addEventListener('click', function () {

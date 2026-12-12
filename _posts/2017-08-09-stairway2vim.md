@@ -41,8 +41,8 @@ I also use some plugins to improve my workflow like:
 * [https://github.com/tpope/vim-fugitive](https://github.com/tpope/vim-fugitive)
 * [https://github.com/ervandew/supertab](ttps://github.com/ervandew/supertab)
 * [https://github.com/elzr/vim-json](https://github.com/elzr/vim-json)
-* [https://github.com/tpope/vim-dispatch]([https://github.com/tpope/vim-dispatch)
-* [https://github.com/airblade/vim-gitgutter]([https://github.com/airblade/vim-gitgutter)
+* [https://github.com/tpope/vim-dispatch](https://github.com/tpope/vim-dispatch)
+* [https://github.com/airblade/vim-gitgutter](https://github.com/airblade/vim-gitgutter)
 
 ## Screenshot
 

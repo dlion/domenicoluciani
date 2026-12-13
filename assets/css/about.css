@@ -9,7 +9,7 @@
   scroll-margin-top: 76px;
 }
 
-.about-avatar {
+.page-content .about-avatar {
   grid-column: 1;
   grid-row: 1;
   width: 72px;
@@ -45,7 +45,9 @@
   font-size: .86rem;
 }
 
-.about-meta .emoji { margin-right: .3rem; }
+.about-name .author-lettering { width: min(100%, 265px); color: color-mix(in srgb, var(--text) 70%, var(--link)); }
+.about-meta li { display: flex; align-items: flex-start; gap: .35rem; }
+.about-meta .sketch { margin-top: .2em; }
 
 .about-photos {
   grid-column: 1 / -1;
@@ -105,8 +107,7 @@
   background: color-mix(in srgb, var(--link) 7%, var(--surface-2));
 }
 
-.about-links span,
-.about-next span { font-size: .9rem; font-weight: 700; }
+
 .about-links small,
 .about-next small { color: var(--muted); font-size: .76rem; }
 
@@ -152,20 +153,27 @@
   height: clamp(330px, 54vh, 520px);
   margin: 0;
   overflow: hidden;
-  border-radius: 14px;
-  box-shadow: 0 16px 36px rgba(15,23,42,.08);
+  border-radius: 4px;
+  isolation: isolate;
+  scroll-margin-top: 85px;
+  background: var(--surface-2);
 }
 
-#placesMap .leaflet-tile {
-  background: var(--map-bg, transparent);
-  background-image: none !important;
-}
+[data-theme="dark"] #placesMap .maplibregl-canvas { filter: brightness(1.35) sepia(.12) hue-rotate(170deg); }
+#placesMap .leaflet-tile { margin: 0; border-radius: 0; }
+#placesMap .leaflet-control-attribution { font: 10px/1.5 Inter, sans-serif; color: #223043; }
+#placesMap .leaflet-control-attribution a { color: #114f81; }
+#placesMap .leaflet-popup-content-wrapper { background: var(--bg); color: var(--text); border-radius: 5px; }
+#placesMap .leaflet-popup-tip { background: var(--bg); }
+#placesMap .leaflet-popup-content a { color: var(--link); }
+#placesMap .leaflet-control-zoom { border: 0; box-shadow: none; }
+#placesMap .leaflet-control-zoom a { background: var(--bg); color: var(--text); border-color: var(--border); }
+#placesMap .leaflet-control-zoom a:hover { color: var(--link); }
+[data-theme="dark"] #placesMap .raster-base { filter: invert(1) hue-rotate(180deg) brightness(.82) saturate(.55); }
+.atlas-reset { color: var(--link); font: inherit; border: 0; padding: 5px 0; background: none; cursor: pointer; }
+.atlas-reset:hover { text-decoration: underline; }
 
-.leaflet-container { background: none; outline-offset: 2px; }
-[data-theme="light"] #placesMap .leaflet-tile { --map-bg: #e6eff6; }
-[data-theme="dark"] #placesMap .leaflet-tile { --map-bg: #0f172a; }
-
-.pin-live { background: transparent !important; border: 0 !important; }
+.pin-live { display: grid; place-items: center; }
 .pin-live .live-dot {
   position: relative;
   width: 16px;
@@ -221,16 +229,6 @@
 }
 
 .places-directory h3 { margin: 0 0 .65rem; font-size: 1rem; }
-
-.places-search-label {
-  display: block;
-  margin-bottom: .25rem;
-  color: var(--muted);
-  font-size: .7rem;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
 
 .places-search {
   width: 100%;
@@ -365,8 +363,11 @@
 }
 
 @media (max-width: 540px) {
-  .about-hero { grid-template-columns: 64px 1fr; }
-  .about-avatar { width: 60px; height: 60px; }
+  .about-hero { grid-template-columns: 60px minmax(0, 1fr); gap: 12px; }
+  .about-intro { display: contents; }
+  .about-name { grid-column: 2; grid-row: 1; min-width: 0; }
+  .about-tagline, .about-meta, .about-photos { grid-column: 1 / -1; grid-row: auto; }
+  .page-content .about-avatar { width: 60px; height: 60px; }
   .about-links,
   .about-next { grid-template-columns: 1fr; }
   #placesMap.places-map { height: 340px; }
@@ -375,3 +376,44 @@
 @media (prefers-reduced-motion: reduce) {
   .pin-live .live-dot::after { animation: none; display: none; }
 }
+
+.about-links a, .about-next a, .experience-more > summary, .github-details > summary,
+.places-directory, .open-source-card, .page-content .gh-img {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: .5rem 0;
+}
+.about-links, .about-next { column-gap: 22px; border-block: 1px solid var(--border); padding-block: 10px; }
+.about-links a:hover, .about-next a:hover { background: transparent; }
+.about-links span, .about-next span, .experience-more > summary, .github-details > summary {
+  color: color-mix(in srgb,var(--link) 80%,var(--text));
+}
+.about-links a:hover span, .about-next a:hover span { text-decoration: underline; }
+.page-content .about-photos img { border-radius: 5px; box-shadow: none; }
+.places-search { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; padding-inline: 0; }
+
+.about-section, .about-link-title {
+  display: flex;
+  align-items: center;
+  gap: .38em;
+  min-width: 0;
+}
+.about-section {
+  margin: 1.15em 0 .45em;
+  font-size: clamp(1.7rem, 3.5vw, 2rem);
+  scroll-margin-top: 76px;
+}
+.about-link-title, .places-directory .about-link-title { font-size: 1.37rem; }
+.about-links a, .about-next a { min-width: 0; }
+.about-links small, .about-next small { margin-left: 2.37rem; font-size: .83rem; }
+.about-links a:hover .section-lettering, .about-next a:hover .section-lettering { color: var(--link); }
+.about-links a, .about-next a { color: var(--text); }
+.about-links .about-link-title, .about-next .about-link-title { color: inherit; }
+.open-source-link, .experience-more summary, .github-details summary { align-items: center; gap: .45rem; }
+.experience-more summary .sketch, .github-details summary .sketch { vertical-align: middle; }
+.places-group[hidden], .place-photos[hidden] { display: none; }
+.place-focus:disabled { cursor: default; opacity: 1; }
+.place-focus[aria-current] { color: var(--link); font-weight: 600; }
+.place-photos { font-size: .76rem; color: var(--link); }

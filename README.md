@@ -1,7 +1,7 @@
 Domenico Luciani — Blog
 ================================
 
-This repository contains my personal blog built with Jekyll (GitHub Pages compatible). It includes a few custom UX features (code toolbar, callouts, mermaid, tag chips, human‑written badge, pretty RSS, About page with map/timeline) on top of a simple layout.
+This repository contains my personal blog built with Jekyll (GitHub Pages compatible). It includes a few custom UX features (code toolbar, callouts, mermaid, tag chips, authorship link, pretty RSS, About page with map/timeline) on top of a simple layout.
 
 Use this document as the single place to remember how to configure, write, and publish content.
 
@@ -24,7 +24,7 @@ Repository Layout
 
 - `_posts/` — dated posts, Markdown + front matter
 - `_layouts/` — page layouts (`default`, `post`, `page`)
-- `_includes/` — small HTML fragments (related posts, human badge, etc.)
+- `_includes/` — small HTML fragments (related posts, authorship link, etc.)
 - `assets/` — CSS/JS/images/fonts
   - `assets/css/main.css` — global styles
   - `assets/css/about.css` — styles scoped to the About page (loaded via `extra_css`)
@@ -65,8 +65,6 @@ Homepage hero (optional)
 - `hero.kicker`, `hero.title`, `hero.subtext` — texts visible on the homepage
 - `hero.cta_label`, `hero.cta_url` — CTA button/link
 
-Human badge
-- `human_badge_link` — URL opened when clicking the “Written by a human, not by AI” badge (defaults to `#` if omitted). Badge assets live under `assets/images/notai/`.
 
 About page configuration (`about.*`)
 - `about.tagline` — short sentence below your name
@@ -133,12 +131,19 @@ Notes
   - Or keep posts under `_posts/` and add `published: false` to hide them.
   - To schedule a post, set a future `date:`. GitHub Pages only publishes when the date is reached (default `future: false`).
 - The post footer will show:
-  - Tags (as pills)
+  - Tags (as hashtag links)
   - Discuss links (HN/Reddit) if defined
   - Share links
   - A “Subscribe via RSS” link
-  - The human‑written badge (theme‑aware, centered)
+  - The authorship link and Ko-fi link
 - Reading time and date are automatically computed.
+
+Short dated pages
+-----------------
+For short entries in `_posts/`, set `layout: page` and choose a `kind` from `_data/page_kinds.yml`.
+The kind controls the label and illustration. It defaults to `personal`. Existing tags and URLs are independent.
+An optional `cover` appears alongside the title. The opening paragraph is the lead, so keep `description` for metadata.
+Standalone pages and monthly bookmarks keep their regular layout.
 
 Writing Features
 ----------------
@@ -197,10 +202,9 @@ Pretty RSS (Browser View)
 - `feed.xml` is a standard RSS 2.0 feed readable by any reader.
 - Browsers will apply `assets/rss.xsl` and render a minimal, light‑themed list with title, date and description, plus subscription links (Feedly, Inoreader, NewsBlur, Follow, direct RSS/source).
 
-Human‑Written Badge
--------------------
-- The badge is included under every post via `_includes/human-badge.html`.
-- Images live in `assets/images/notai/` and switch automatically with the theme.
+Post footer
+-----------
+- Posts use plain links for Ko-fi and the human authorship attribution. Edit `_includes/kofi-button.html` and `_includes/human-badge.html` to change them.
 
 About Page — Special Features
 -----------------------------
@@ -211,7 +215,8 @@ About Page — Special Features
   - `kind: living` shows a larger pulsing marker.
   - `kind: lived` shows a larger amber marker.
   - `kind: visited` shows a blue marker.
-  - Panning is bounded to the world; tiles switch light/dark with the site theme.
+  - The map loads near the viewport. MapLibre GL Leaflet draws OpenFreeMap Positron or Dark with the site theme. OpenStreetMap raster tiles are the fallback when WebGL 2 or the vector renderer is unavailable.
+  - City and country searches filter the list and map together. Photo links appear for place names found in the photo location metadata.
 
 Post Template (Copy‑Paste)
 -------------------------
@@ -258,7 +263,6 @@ Troubleshooting
 ---------------
 - “Image paths broken locally” — remember to wrap paths with `{{ '…' | relative_url }}` in Markdown.
 - “Mermaid renders as text after theme switch” — handled automatically; ensure the fenced block uses `mermaid`.
-- “Bad badge path” — badge paths are under `assets/images/notai/`; edit `_includes/human-badge.html` if you rename them.
 - Clean build: `bundle exec jekyll clean && bundle exec jekyll serve`.
 
 Local checks
@@ -287,7 +291,7 @@ Bluesky Notes Sync
 
 License & Notes
 ---------------
-- The source of the blog is yours. Third‑party libraries used: Leaflet (CDN) for the map and Mermaid (CDN) for diagrams. The RSS view uses a small XSLT bundled in the repo.
+- The source of the blog is yours. Third‑party libraries used: Leaflet, MapLibre GL JS and MapLibre GL Leaflet (CDN) for the map and Mermaid (CDN) for diagrams. The RSS view uses a small XSLT bundled in the repo.
 
 ---
 This README is intentionally thorough so you can quickly recall how to use every feature without digging through templates.

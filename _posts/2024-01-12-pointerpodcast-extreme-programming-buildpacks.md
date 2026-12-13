@@ -7,6 +7,7 @@ tags:
 - personal
 cover: "/assets/images/covers/podcast.png"
 layout: page
+kind: podcast
 ---
 
 
@@ -20,5 +21,5 @@ Yeah sorry for any english speaker, it's in Italian 🇮🇹
 
 You can find the episode on Spotify and Apple Podcast here:
 
-[![pointerpodcast]({{ '/assets/images/posts/pointerpodcast.png' | relative_url }})](https://pointerpodcast.it/p/pointer185-extreme-programming-e-buildpacks-con-domenico-luciani-tanzu-labs/)
-
+[Listen to PointerPodcast #185 ↗](https://pointerpodcast.it/p/pointer185-extreme-programming-e-buildpacks-con-domenico-luciani-tanzu-labs/)
+{: .entry-action}

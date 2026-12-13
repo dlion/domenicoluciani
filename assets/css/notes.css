@@ -2,24 +2,7 @@
 
 .notes-page { margin-top: 8px; }
 
-.notes-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  color: var(--muted);
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: .84rem;
-}
-
-.notes-filter[hidden],
-.note-item.is-hidden,
-.notes-month[hidden] { display: none; }
-
-.notes-filter-tag {
-  color: var(--text);
-  font-weight: 600;
-}
+.note-item.is-hidden, .notes-month[hidden] { display: none; }
 
 .notes-list {
   display: flex;
@@ -44,14 +27,13 @@
   position: relative;
   padding: 18px 4px 20px;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
-  border-radius: 10px;
   scroll-margin-top: 74px;
   transition: background .18s ease, box-shadow .18s ease;
 }
 
 .note-item:target {
-  background: color-mix(in srgb, var(--link) 7%, transparent);
-  box-shadow: 0 0 0 8px color-mix(in srgb, var(--link) 7%, transparent);
+  box-shadow: inset 2px 0 var(--link);
+  padding-left: 14px;
 }
 
 .note-meta {
@@ -68,8 +50,6 @@
   height: 24px;
   display: inline-grid;
   place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--surface-2) 85%, transparent);
   font-size: .9rem;
   line-height: 1;
 }
@@ -140,7 +120,7 @@
   width: 100%;
   height: auto;
   margin: .85rem 0 1rem;
-  border-radius: 12px;
+  border-radius: 5px;
   box-shadow: none;
 }
 
@@ -155,25 +135,18 @@
 .note-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px 14px;
   align-items: center;
   font-family: 'Inter', system-ui, sans-serif;
 }
 
-.note-tags-label {
-  color: var(--muted);
-  font-size: .78rem;
-}
 
 .note-tag {
   min-height: 30px;
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-2) 85%, transparent);
-  color: var(--muted);
-  font-size: .8rem;
+  font-size: .85rem;
+  color: color-mix(in srgb, var(--link) 78%, var(--text));
   text-decoration: none;
 }
 

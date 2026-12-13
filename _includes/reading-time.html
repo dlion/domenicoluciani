@@ -1,0 +1,23 @@
+{%- comment -%}
+  Estimate 200 prose words or 20 nonblank lines of code per minute.
+  Split at Rouge cells to ignore generated line numbers and preserve prose after each block.
+{%- endcomment -%}
+{%- assign fragments = include.body | split: '<td class="rouge-gutter' -%}
+{%- assign reading_units = 0 -%}
+{%- for fragment in fragments -%}
+  {%- assign prose = fragment -%}
+  {%- unless forloop.first -%}
+    {%- assign parts = fragment | split: '<td class="rouge-code">' | last | split: '</td>' -%}
+    {%- assign lines = parts.first | strip_html | newline_to_br | split: '<br />' -%}
+    {%- for line in lines -%}
+      {%- assign trimmed = line | strip -%}
+      {%- unless trimmed == empty -%}
+        {%- assign reading_units = reading_units | plus: 10 -%}
+      {%- endunless -%}
+    {%- endfor -%}
+    {%- assign prose = parts | shift | join: ' ' -%}
+  {%- endunless -%}
+  {%- assign words = prose | strip_html | number_of_words -%}
+  {%- assign reading_units = reading_units | plus: words -%}
+{%- endfor -%}
+{{- reading_units | plus: 199 | divided_by: 200 | at_least: 1 }} min read

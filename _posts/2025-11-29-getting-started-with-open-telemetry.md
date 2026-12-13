@@ -5,6 +5,7 @@ tags:
 - personal
 - work
 layout: page
+kind: course
 ---
 
 

@@ -6,6 +6,7 @@ tags:
 - personal
 cover: "/assets/images/covers/aws_cert.png"
 layout: page
+kind: certification
 ---
 
 

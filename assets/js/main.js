@@ -136,6 +136,19 @@
     const highlight = block.querySelector('.highlight');
     if (!highlight) return;
 
+    // Rouge emits Name for Go variables, struct keys and exported identifiers.
+    // Keep its tokens intact so selection and copying preserve the source.
+    if (langName === 'Go') {
+      highlight.querySelectorAll('span.n').forEach(function (name) {
+        const next = name.nextElementSibling;
+        if (next && next.matches('.o') && next.textContent === ':') {
+          name.classList.add('go-key');
+        } else if (/^\p{Lu}/u.test(name.textContent)) {
+          name.classList.add('go-exported');
+        }
+      });
+    }
+
     const toolbar = document.createElement('div');
     toolbar.className = 'code-toolbar';
 
@@ -154,7 +167,7 @@
     langLabel.textContent = langName || 'Code';
 
     meta.appendChild(toggleButton);
-    meta.appendChild(langLabel);
+    toggleButton.appendChild(langLabel);
 
     const copyButton = document.createElement('button');
     copyButton.type = 'button';
@@ -164,7 +177,7 @@
 
     const copyIconWrapper = document.createElement('span');
     copyIconWrapper.className = 'code-copy-icon';
-    copyIconWrapper.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"></rect><path d="M4 13V5a2 2 0 0 1 2-2h8"/></svg>';
+    copyIconWrapper.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6Q11 5 17 6L16 17Q12 18 6 17ZM3 13Q2 8 3 3L13 2"/></svg>';
 
     const copySrText = document.createElement('span');
     copySrText.className = 'visually-hidden';

@@ -1,0 +1,23 @@
+{% include sketch.html name=include.icon %}
+{%- assign letters = include.title | split: '' -%}
+{%- assign advance = 0 -%}
+{%- assign drawable = true -%}
+{%- capture strokes -%}
+  {%- for letter in letters -%}
+    {%- assign glyph = site.data.lettering[letter] -%}
+    {%- unless glyph -%}{% assign drawable = false %}{% break %}{%- endunless -%}
+    {%- if glyph[1] != '' -%}
+      <path transform="translate({{ advance }})" d="{{ glyph[1] }}"/>
+    {%- endif -%}
+    {%- assign advance = advance | plus: glyph[0] -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if drawable -%}
+  {%- assign width = advance | plus: 18 -%}
+  <span class="visually-hidden">{{ include.title }}</span>
+  <svg class="section-lettering" viewBox="0 0 {{ width }} 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round" style="width:{{ width | divided_by: 62.0 }}em">
+    <g transform="translate(13 0) skewX(-8)">{{ strokes }}</g>
+  </svg>
+{%- else -%}
+  {{ include.title }}
+{%- endif -%}

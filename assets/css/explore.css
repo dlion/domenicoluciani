@@ -1,153 +1,94 @@
-/* Shared exploration controls for personal collections (Photos + Notes). */
-
+/* Photos and Notes share a single line of controls. */
 .explore-panel {
-  margin: 0 0 1.5rem;
-  padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
-  font-family: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-
-.explore-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: .8rem;
+  gap: 12px 26px;
+  margin: 18px 0 26px;
+  scroll-margin-top: 85px;
+  font: 500 .9rem/1.5 Inter, system-ui, sans-serif;
 }
-
-.explore-summary {
-  margin: 0;
-  color: var(--text);
-  font-size: .92rem;
-  font-weight: 600;
-}
-
-.explore-summary span {
-  color: var(--muted);
-  font-weight: 500;
-}
-
+.explore-head { grid-area: 2 / 1; }
+.explore-summary { margin: 0; color: var(--muted); font-size: .84rem; font-weight: 400; }
 .explore-form {
   display: grid;
-  grid-template-columns: minmax(180px, 1.6fr) repeat(2, minmax(130px, .7fr));
-  gap: 10px;
-  align-items: end;
+  grid-template-columns: minmax(160px,1fr) 145px 168px;
+  gap: 22px;
 }
-
-.explore-form--notes {
-  grid-template-columns: minmax(180px, 1.45fr) repeat(3, minmax(105px, .55fr));
-}
-
+.explore-form--notes { grid-template-columns: minmax(150px,1fr) 160px 125px 145px; }
 .explore-field {
-  display: flex;
   min-width: 0;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.explore-label {
-  color: var(--muted);
-  font-size: .72rem;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-
-.explore-input,
-.explore-select {
-  width: 100%;
-  min-height: 42px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-1);
-  color: var(--text);
-  font: inherit;
-  font-size: .9rem;
-  padding: .55rem .7rem;
-}
-
-.explore-input::placeholder { color: var(--muted); }
-
-.explore-input:focus-visible,
-.explore-select:focus-visible,
-.explore-button:focus-visible,
-.explore-link:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--link) 68%, transparent);
-  outline-offset: 2px;
-}
-
-.explore-actions {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: .85rem;
+  gap: 9px;
+  position: relative;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
 }
-
-.explore-button,
-.explore-link {
-  min-height: 38px;
+.explore-field svg { flex: none; }
+.explore-field:focus-within { color: var(--link); border-color: currentColor; box-shadow: 0 1px currentColor; }
+.explore-input, .explore-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: .93rem;
+}
+.explore-input::placeholder { color: var(--muted); font-weight: 400; }
+.explore-select { appearance: none; cursor: pointer; padding-right: 21px; text-overflow: ellipsis; }
+.explore-field:has(select)::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+@media (forced-colors:none) {
+  .explore-field :focus-visible { outline: none; }
+}
+.explore-actions { display: contents; }
+.explore-button, .explore-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-1);
-  color: var(--text);
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb,var(--link) 80%,var(--text));
   font: inherit;
-  font-size: .82rem;
-  font-weight: 600;
-  line-height: 1;
-  padding: .55rem .8rem;
   text-decoration: none;
   cursor: pointer;
+  justify-self: end;
 }
-
-.explore-button:hover,
-.explore-link:hover {
-  border-color: color-mix(in srgb, var(--link) 50%, var(--border));
-  background: color-mix(in srgb, var(--link) 10%, var(--surface-1));
-  color: var(--link);
+.explore-button { min-height: 44px; }
+.explore-button:disabled { opacity: .5; cursor: default; }
+.explore-link { font-size: .85rem; }
+.explore-link[hidden] { display: none; }
+.explore-button:hover, .explore-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.explore-empty { padding-block: 20px; }
+@media (max-width: 880px) {
+  .explore-panel { gap: 10px; }
+  .explore-form { grid-column: 1/-1; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 16px; }
+  .explore-form:not(.explore-form--notes) .explore-field:first-child { grid-column: 1/-1; }
+  .explore-field { gap: 6px; }
+  .explore-input, .explore-select { font-size: 1rem; }
+  .explore-panel:has(.explore-link:not([hidden])) .explore-head { grid-column: 1/-1; }
+  .explore-button { grid-column: 2; }
+  .explore-link { grid-area: 3/1; justify-self: start; min-height: 44px; }
 }
-
-.explore-link { margin-left: auto; }
-
-.explore-empty {
-  margin: 1.2rem 0;
-  padding: 2rem 1.2rem;
-  border: 1px dashed var(--border);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--surface-2) 62%, transparent);
-  text-align: center;
-}
-
-.explore-empty h2 {
-  margin: 0 0 .35rem;
-  font-size: 1.1rem;
-}
-
-.explore-empty p {
-  margin: 0;
-  color: var(--muted);
-}
-
-@media (max-width: 720px) {
-  .explore-panel {
-    width: calc(100% + 16px);
-    margin-left: -8px;
-    padding: .85rem;
-  }
-
-  .explore-form { grid-template-columns: 1fr 1fr; }
-  .explore-field:first-child { grid-column: 1 / -1; }
-  .explore-actions { flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 5px; }
-  .explore-actions > * { flex: 0 0 auto; }
-  .explore-link { margin-left: 0; }
-}
-
-@media (max-width: 420px) {
-  .explore-form { grid-template-columns: 1fr; }
-  .explore-field:first-child { grid-column: auto; }
+@media (max-width: 460px) {
+  .explore-form--notes .explore-field:first-child, .explore-form--notes .explore-field:last-child { grid-column: 1/-1; }
+  .explore-field svg { width: 16px; }
+  .explore-select { font-size: .87rem; padding-right: 16px; }
+  .explore-summary { font-size: .77rem; }
+  .explore-button { font-size: .84rem; gap: 5px; }
 }

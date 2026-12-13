@@ -7,6 +7,7 @@ tags:
 - personal
 cover: "/assets/images/covers/roger.jpg"
 layout: page
+kind: personal
 ---
 
 

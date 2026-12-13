@@ -1,6 +1,7 @@
 ---
 layout: page
-title: Notes 🌱
+title: Notes
+sketch: notes
 description: "Short thoughts, tiny moments, and small discoveries."
 permalink: /notes/
 hide_progress: true
@@ -46,47 +47,43 @@ extra_js: [notes]
 
     <section class="explore-panel" aria-labelledby="notes-explore-title">
       <div class="explore-head">
-        <p class="explore-summary" id="notes-explore-title">Explore <span id="notesResultSummary">{{ notes_sorted.size }} notes</span></p>
+        <p class="explore-summary" id="notes-explore-title"><span class="visually-hidden">Explore notes</span><span aria-live="polite" id="notesResultSummary">{{ notes_sorted.size }} notes</span></p>
       </div>
       <form class="explore-form explore-form--notes" id="notesExploreForm" action="{{ '/notes/' | relative_url }}" method="get" role="search">
         <label class="explore-field">
-          <span class="explore-label">Search</span>
-          <input class="explore-input" id="notesSearch" name="q" type="search" placeholder="Search thoughts and discoveries…" autocomplete="off">
+          {% include explore-icon.html name="Search" %}<span class="visually-hidden">Search</span>
+          <input class="explore-input" id="notesSearch" name="q" type="search" placeholder="Search notes…" autocomplete="off">
         </label>
         <label class="explore-field">
-          <span class="explore-label">Mood</span>
+          {% include explore-icon.html name="Mood" %}<span class="visually-hidden">Mood</span>
           <select class="explore-select" id="notesMood" name="mood">
-            <option value="">Any mood</option>
+            <option value="">All moods</option>
             <option value="🌱">🌱 Updates</option>
             <option value="💭">💭 Thoughts</option>
             <option value="✍️">✍️ Writing</option>
           </select>
         </label>
         <label class="explore-field">
-          <span class="explore-label">Year</span>
+          {% include explore-icon.html name="Year" %}<span class="visually-hidden">Year</span>
           <select class="explore-select" id="notesYear" name="year">
-            <option value="">Any year</option>
+            <option value="">All years</option>
             {% for year in note_years %}<option value="{{ year }}">{{ year }}</option>{% endfor %}
           </select>
         </label>
         <label class="explore-field">
-          <span class="explore-label">Tag</span>
+          {% include explore-icon.html name="Tag" %}<span class="visually-hidden">Tag</span>
           <select class="explore-select" id="notesTag" name="tag">
-            <option value="">Any tag</option>
+            <option value="">All tags</option>
             {% for tag in all_note_tags %}<option value="{{ tag | downcase | escape }}">#{{ tag }}</option>{% endfor %}
           </select>
         </label>
       </form>
       <div class="explore-actions" aria-label="Note browsing actions">
-        <button class="explore-button" id="notesRandom" type="button">Random note</button>
+        <button class="explore-button" id="notesRandom" type="button">{% include explore-icon.html name="Shuffle" %}Random note</button>
         <a class="explore-link" id="notesClear" href="{{ '/notes/' | relative_url }}">Clear filters</a>
       </div>
     </section>
 
-    <div class="notes-filter" id="notesFilterStatus" aria-live="polite" hidden>
-      <span class="notes-filter-label">Showing</span>
-      <span class="notes-filter-tag"></span>
-    </div>
 
     <div class="notes-list" id="notesList">
       {% assign current_month = '' %}
@@ -160,7 +157,7 @@ extra_js: [notes]
           {% if tags and tags.size > 0 %}
             <footer class="note-footer">
               <div class="note-tags">
-                <span class="note-tags-label">↳ tagged:</span>
+                <span class="visually-hidden">Tags</span>
                 {% for tag in tags %}<a class="note-tag" href="{{ '/notes/' | relative_url }}?tag={{ tag | downcase | url_encode }}">#{{ tag }}</a>{% endfor %}
               </div>
               {% if photo_trail_tag != '' %}<a class="note-photo-trail" href="{{ '/photos/' | relative_url }}?tag={{ photo_trail_tag | downcase | url_encode }}">See photos from #{{ photo_trail_tag }}</a>{% endif %}

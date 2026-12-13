@@ -1,6 +1,7 @@
 ---
 layout: page
 title: About
+sketch: about
 permalink: /about/
 updated: 2026-07-19
 summary: "Explore my work and travel map"
@@ -21,14 +22,14 @@ hide_progress: true
   {% assign avatar_pos = site.about.avatar_pos | default: '50% 50%' %}
   <img class="about-avatar" src="{{ site.author_avatar | relative_url }}" alt="{{ site.author }}" width="72" height="72" style="object-position: {{ avatar_pos }};">
   <div class="about-intro">
-    <h2 class="about-name">{{ site.author }}</h2>
+    <h2 class="about-name">{% if site.author == "Domenico Luciani" %}<span class="visually-hidden">{{ site.author }}</span>{% include author-lettering.html %}{% else %}{{ site.author }}{% endif %}</h2>
     {% if site.about.tagline %}
       {% assign tl = site.about.tagline | newline_to_br %}
       <p class="about-tagline">{{ tl }}</p>
     {% endif %}
     <ul class="about-meta">
-      {% if site.about.location %}<li><span class="emoji" aria-hidden="true">📍</span>{{ site.about.location }}</li>{% endif %}
-      <li><span class="emoji" aria-hidden="true">🧭</span>Software craftsmanship · product engineering · open source</li>
+      {% if site.about.location %}<li>{% include sketch.html name="pin" %}{{ site.about.location }}</li>{% endif %}
+      <li>{% include sketch.html name="compass" %}Software craftsmanship · product engineering · open source</li>
     </ul>
   </div>
   {% if about_photos %}
@@ -49,18 +50,16 @@ hide_progress: true
 
 <div class="about-links" aria-label="More about me">
   <a href="{{ '/now/' | relative_url }}">
-    <span>What I’m doing now</span>
+    <span class="about-link-title">{% include section-title.html icon="now" title="What I’m doing now" %}</span>
     <small>Current projects, interests, and life updates.</small>
   </a>
   <a href="{{ '/bookmarks/' | relative_url }}">
-    <span>Bookmarks I kept</span>
+    <span class="about-link-title">{% include section-title.html icon="bookmarks" title="Bookmarks I kept" %}</span>
     <small>A monthly shelf of ideas worth returning to.</small>
   </a>
 </div>
 
----
-
-## Experience
+<h2 class="about-section" id="experience">{% include section-title.html icon="career" title="Experience" %}</h2>
 
 <p class="section-intro">More than a decade moving from full-stack development to technical leadership, infrastructure, and product engineering.</p>
 
@@ -82,7 +81,7 @@ hide_progress: true
 {% assign earlier_roles = about_experience.size | minus: 4 %}
 {% if earlier_roles > 0 %}
   <details class="experience-more">
-    <summary>Earlier adventures · {{ earlier_roles }} roles</summary>
+    <summary>{% include sketch.html name="journal" %} Earlier adventures · {{ earlier_roles }} roles</summary>
     <ol class="timeline timeline-older">
       {% for job in about_experience offset: 4 %}
         <li class="timeline-item">
@@ -100,11 +99,9 @@ hide_progress: true
   </details>
 {% endif %}
 
----
+<h2 class="about-section" id="places-ive-been">{% include section-title.html icon="atlas" title="Places I’ve been" %}</h2>
 
-## Places I’ve been
-
-<p class="section-intro">A personal atlas of {{ about_places.size }} places I’ve lived in or visited. Search the list, focus a marker, or follow a place into the photo archive.</p>
+<p class="section-intro">A personal atlas of {{ about_places.size }} places I’ve lived in or visited. Search by city or country to filter the map and find photos from my travels.</p>
 
 <div class="places-explorer">
   <div class="places-map-column">
@@ -113,13 +110,14 @@ hide_progress: true
       <span><span class="leg living"></span>Living</span>
       <span><span class="leg lived"></span>Lived</span>
       <span><span class="leg visited"></span>Visited</span>
+      <button type="button" class="atlas-reset" id="atlasReset" hidden>Show all places</button>
       <span class="hint" id="placesMapHint">Select the map before zooming.</span>
     </div>
   </div>
 
   <aside class="places-directory" aria-labelledby="placesDirectoryTitle">
-    <h3 id="placesDirectoryTitle">Find a place</h3>
-    <label class="places-search-label" for="placesSearch">Search the atlas</label>
+    <h3 id="placesDirectoryTitle" class="about-link-title">{% include section-title.html icon="search" title="Find a place" %}</h3>
+    <label class="visually-hidden" for="placesSearch">Search the atlas</label>
     <input id="placesSearch" class="places-search" type="search" placeholder="Try Palermo or Japan…" autocomplete="off">
     <p class="places-count" id="placesCount" aria-live="polite">{{ about_places.size }} places</p>
 
@@ -127,14 +125,14 @@ hide_progress: true
     {% for kind in place_kinds %}
       {% assign kind_places = about_places | where: 'kind', kind %}
       {% if kind_places.size > 0 %}
-        <details class="places-group" data-place-group {% unless kind == 'visited' %}open{% endunless %}>
+        <details class="places-group" data-place-group="{{ kind | capitalize }}" {% unless kind == 'visited' %}open data-expanded{% endunless %}>
           <summary>{{ kind | capitalize }} · {{ kind_places.size }}</summary>
           <ul>
             {% for place in kind_places %}
               {% assign country_name = site.data.countries[place.country] | default: place.country %}
               <li data-place-entry data-place-search="{{ place.name | append: ' ' | append: place.country | append: ' ' | append: country_name | downcase | escape }}">
-                <button class="place-focus" type="button" data-place-index="{{ forloop.index0 }}" data-place-name="{{ place.name | escape }}">{{ place.name }}, {{ country_name }}</button>
-                <a class="place-photos" href="{{ '/photos/' | relative_url }}?place={{ place.name | url_encode }}">Photos</a>
+                <button class="place-focus" type="button" data-country="{{ place.country }}" disabled data-place-name="{{ place.name | escape }}">{{ place.name }}, {{ country_name }}</button>
+                <a class="place-photos" hidden href="{{ '/photos/' | relative_url }}?place={{ place.name | url_encode }}">Photos</a>
               </li>
             {% endfor %}
           </ul>
@@ -147,26 +145,24 @@ hide_progress: true
 
 <script>
   window.ABOUT_PLACES = {{ about_places | jsonify }};
-  window.ABOUT_COUNTRIES = {{ site.data.countries | jsonify }};
+  window.ABOUT_PHOTOS = {{ site.data.photos | map: "location" | compact | uniq | jsonify }};
 </script>
 
----
+<h2 class="about-section" id="open-source">{% include section-title.html icon="project" title="Open source" %}</h2>
 
-## Open source
-{: #open-source }
 
 <section class="open-source-card">
   <div>
     <p class="open-source-kicker">Build in public, learn in public</p>
     <h3>Code, experiments, and contributions</h3>
     <p>I care about software craftsmanship, product engineering, and sharing what I learn along the way.</p>
-    <a class="open-source-link" href="https://github.com/{{ site.about.github.username }}" target="_blank" rel="me noopener">Explore my GitHub profile</a>
+    <a class="open-source-link" href="https://github.com/{{ site.about.github.username }}" target="_blank" rel="me noopener">{% include sketch.html name="project" %} Explore my GitHub profile ↗</a>
   </div>
 
   {% if site.about.github.show_metrics and site.about.github.username %}
     {% assign gh = site.about.github.username %}
     <details class="github-details">
-      <summary>Detailed GitHub metrics</summary>
+      <summary>{% include sketch.html name="stats" %} Detailed GitHub metrics</summary>
       <div class="gh-stack">
         <div class="gh-row gh-two">
           <img class="gh-img" src="https://raw.githubusercontent.com/{{ gh }}/{{ gh }}/main/metrics.svg" alt="GitHub activity overview for {{ gh }}" loading="lazy" decoding="async">
@@ -181,6 +177,6 @@ hide_progress: true
 </section>
 
 <nav class="about-next" aria-label="Keep exploring">
-  <a href="{{ '/photos/' | relative_url }}"><span>Wander through places</span><small>Explore the photo archive</small></a>
-  <a href="{{ '/notes/' | relative_url }}"><span>Follow the thoughts</span><small>Read notes from the garden</small></a>
+  <a href="{{ '/photos/' | relative_url }}"><span class="about-link-title">{% include section-title.html icon="photos" title="Wander through places" %}</span><small>Explore the photo archive</small></a>
+  <a href="{{ '/notes/' | relative_url }}"><span class="about-link-title">{% include section-title.html icon="notes" title="Follow the thoughts" %}</span><small>Read notes from the garden</small></a>
 </nav>

@@ -38,7 +38,7 @@ hero:
   {% endif %}
   <div class="hero-inner">
     {% if hero_kicker %}<p class="hero-kicker">{{ hero_kicker }}</p>{% endif %}
-    {% if hero_title %}<h1 class="hero-title">{{ hero_title }}</h1>{% endif %}
+    {% if hero_title %}<h1 class="hero-title ink-title">{% include section-title.html icon="bookmarks" title=hero_title %}</h1>{% endif %}
     {% if hero_subtext %}
       <p class="hero-subtext">{{ hero_subtext }}</p>
     {% endif %}

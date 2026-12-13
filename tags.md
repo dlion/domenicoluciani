@@ -9,7 +9,7 @@ hide_progress: true
 
 <section class="tags-page">
   <header class="tags-hero">
-    <h1>Tags</h1>
+    <h1 class="ink-title">{% include section-title.html icon="tags" title=page.title %}</h1>
   </header>
 
   <nav class="tag-chips" aria-label="Tags">

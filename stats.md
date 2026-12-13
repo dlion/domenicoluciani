@@ -1,6 +1,7 @@
 ---
 layout: page
 title: Editorial Dashboard
+sketch: stats
 description: A build-time view of the garden's publishing health, connections, and next editorial actions.
 permalink: /stats/
 sitemap: false

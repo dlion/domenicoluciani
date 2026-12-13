@@ -1,6 +1,7 @@
 ---
 layout: page
-title: Photos 📷
+title: Photos
+sketch: photos
 description: "Small moments, wide places."
 permalink: /photos/
 hide_progress: true
@@ -46,39 +47,35 @@ extra_js: [photos]
     <section class="explore-panel" aria-labelledby="photos-explore-title">
       <div class="explore-head">
         <p class="explore-summary" id="photos-explore-title">
-          Explore <span id="photosResultSummary">{{ sorted_photos.size }} photos · {{ photo_years.last }}–{{ photo_years.first }}</span>
+          <span class="visually-hidden">Explore photos</span><span aria-live="polite" id="photosResultSummary">{{ sorted_photos.size }} photos · {{ photo_years.last }}–{{ photo_years.first }}</span>
         </p>
       </div>
       <form class="explore-form" id="photosExploreForm" action="{{ '/photos/' | relative_url }}" method="get" role="search">
         <label class="explore-field">
-          <span class="explore-label">Search</span>
-          <input class="explore-input" id="photosSearch" name="q" type="search" placeholder="Try Palermo, friends, Japan…" autocomplete="off">
+          {% include explore-icon.html name="Search" %}<span class="visually-hidden">Search</span>
+          <input class="explore-input" id="photosSearch" name="q" type="search" placeholder="Search places or tags…" autocomplete="off">
         </label>
         <label class="explore-field">
-          <span class="explore-label">Year</span>
+          {% include explore-icon.html name="Year" %}<span class="visually-hidden">Year</span>
           <select class="explore-select" id="photosYear" name="year">
-            <option value="">Any year</option>
+            <option value="">All years</option>
             {% for year in photo_years %}<option value="{{ year }}">{{ year }}</option>{% endfor %}
           </select>
         </label>
         <label class="explore-field">
-          <span class="explore-label">Tag</span>
+          {% include explore-icon.html name="Tag" %}<span class="visually-hidden">Tag</span>
           <select class="explore-select" id="photosTag" name="tag">
-            <option value="">Any tag</option>
+            <option value="">All tags</option>
             {% for tag in all_photo_tags %}<option value="{{ tag | downcase | escape }}">#{{ tag }}</option>{% endfor %}
           </select>
         </label>
       </form>
       <div class="explore-actions" aria-label="Photo browsing actions">
-        <button class="explore-button" id="photosSurprise" type="button">Surprise me</button>
+        <button class="explore-button" id="photosSurprise" type="button">{% include explore-icon.html name="Shuffle" %}Surprise me</button>
         <a class="explore-link" id="photosClear" href="{{ '/photos/' | relative_url }}">Clear filters</a>
       </div>
     </section>
 
-    <div class="photos-filter" id="photosFilterStatus" aria-live="polite" hidden>
-      <span class="photos-filter-label">Showing</span>
-      <span class="photos-filter-tag"></span>
-    </div>
 
     <div class="photo-grid" id="photoGrid">
       {% for photo in sorted_photos %}
@@ -163,27 +160,36 @@ extra_js: [photos]
       <p>Try another place, year, or tag, or let “Surprise me” choose the next stop.</p>
     </section>
 
-    <dialog class="photo-viewer" id="photoViewer" aria-labelledby="photoViewerTitle">
+    <dialog class="photo-viewer" id="photoViewer" aria-labelledby="photoViewerLocation" aria-describedby="photoViewerDate">
       <div class="photo-viewer-shell">
         <div class="photo-viewer-bar">
-          <p id="photoViewerTitle">Photo viewer</p>
-          <button class="photo-viewer-close" type="button" data-photo-close>Close</button>
+          {% include sketch.html name="photos" %}
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="photoViewerLocation">Photos</h2>
+            <p id="photoViewerDate"></p>
+          </div>
+          <button type="button" data-photo-close aria-label="Close" title="Close (Esc)">
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5Q11 10 19 19M19 5Q14 9 5 19"/></svg>
+          </button>
         </div>
         <div class="photo-viewer-stage">
           <img id="photoViewerImage" alt="Selected photo">
         </div>
-        <div class="photo-viewer-details">
-          <div>
-            <p class="photo-viewer-location" id="photoViewerLocation"></p>
-            <p class="photo-viewer-date" id="photoViewerDate"></p>
+        <div class="photo-viewer-actions">
+          <div class="viewer-nav">
+            <button type="button" data-photo-prev aria-label="Previous" title="Previous (←)">
+              <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><path d="M30 12Q18 11 3 12M11 5Q8 9 2 12Q7 14 11 19"/></svg>
+            </button>
+            <span id="photoPosition"></span>
+            <button type="button" data-photo-next aria-label="Next" title="Next (→)">
+              <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden="true"><path d="M3 12Q20 11 31 12M23 5Q26 9 32 12Q27 14 23 19"/></svg>
+            </button>
           </div>
-          <div class="photo-viewer-actions">
-            <button type="button" data-photo-prev>Previous</button>
-            <button type="button" data-photo-copy>Copy link</button>
-            <a id="photoViewerNotes" hidden>Related notes</a>
-            <a id="photoViewerOriginal" target="_blank" rel="noopener">Open original</a>
-            <button type="button" data-photo-next>Next</button>
-          </div>
+          <a id="photoViewerNotes" hidden>Related notes</a>
+          <button type="button" data-photo-copy aria-live="polite">Copy link</button>
+          <a id="photoViewerOriginal" target="_blank" rel="noopener">Original
+            <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16L16 4M6 4h10v10"/></svg>
+          </a>
         </div>
       </div>
     </dialog>

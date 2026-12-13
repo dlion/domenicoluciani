@@ -20,7 +20,7 @@ layout: default
 
 <article class="post h-entry" itemscope itemtype="https://schema.org/BlogPosting">
   <header class="post-header">
-    <h1 class="post-title p-name" itemprop="headline">{{ page.title }}</h1>
+    {% include article-heading.html %}
 
     <div class="post-meta">
       {% assign avatar = site.author_avatar | default: '/assets/images/profile.png' %}
@@ -42,7 +42,7 @@ layout: default
         </time>
       {% endif %}
       <span class="dot">•</span>
-      <span class="reading-time">{{ page.content | number_of_words | divided_by:200 | plus:1 }} min read</span>
+      <span class="reading-time">{% include reading-time.html body=content %}</span>
     </div>
 
     {%- comment -%}
@@ -132,10 +132,9 @@ layout: default
       <div class="post-actions-column post-actions-column--right">
         <a class="rss" href="{{ '/feed.xml' | relative_url }}">Subscribe via RSS</a>
         {% include kofi-button.html %}
+        {% include human-badge.html %}
       </div>
     </nav>
-
-    {% include human-badge.html %}
 
     {% include related-posts.html %}
     {% if has_mermaid %}

@@ -1,13 +1,20 @@
 ---
 layout: default
 ---
-<article class="page">
-  <header class="page-header">
-    <h1>{{ page.title }}</h1>
-    {% if page.description %}<p class="page-desc">{{ page.description }}</p>{% endif %}
-  </header>
-
-  <section class="page-content">
+{% assign dated_page = false %}
+{% if page.collection == 'posts' %}
+  {% unless page.tags contains 'bookmarks' %}{% assign dated_page = true %}{% endunless %}
+{% endif %}
+<article class="page{% if dated_page %} dated-page{% endif %}">
+  {% if dated_page %}
+    {% include page-heading.html %}
+  {% else %}
+    <header class="page-header">
+      <h1{% if page.sketch %} class="ink-title"{% endif %}>{% if page.sketch %}{% include section-title.html icon=page.sketch title=page.title %}{% else %}{{ page.title }}{% endif %}</h1>
+      {% if page.description %}<p class="page-desc">{{ page.description }}</p>{% endif %}
+    </header>
+  {% endif %}
+  <section class="{% if dated_page %}post-content{% else %}page-content{% endif %}">
     {{ content }}
   </section>
 </article>

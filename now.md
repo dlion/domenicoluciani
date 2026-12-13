@@ -1,6 +1,7 @@
 ---
 layout: page
 title: Now
+sketch: now
 permalink: /now/
 hide_progress: true
 updated: 2025-10-04

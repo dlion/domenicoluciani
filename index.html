@@ -31,8 +31,8 @@ hide_progress: true
     <img class="hero-img" src="{{ hero_image_url }}" alt="" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" width="1600" height="900" />
   {% endif %}
   <div class="hero-inner">
-    {% if hero_kicker %}<p class="hero-kicker">{{ hero_kicker }}</p>{% endif %}
-    {% if hero_title %}<h1 class="hero-title">{{ hero_title }}</h1>{% endif %}
+    {% if hero_kicker %}<p class="hero-kicker">{% if hero_kicker == "Domenico Luciani" %}<span class="visually-hidden">{{ hero_kicker }}</span>{% include author-lettering.html %}{% else %}{{ hero_kicker }}{% endif %}</p>{% endif %}
+    {% if hero_title %}<h1 class="hero-title">{% if hero_title == "Tech Garden" %}<span class="visually-hidden">{{ hero_title }}</span>{% include garden-lettering.html %}{% else %}{{ hero_title }}{% endif %}</h1>{% endif %}
     {% if hero_subtext %}
       <p class="hero-subtext">{{ hero_subtext }}</p>
     {% endif %}
@@ -83,24 +83,30 @@ hide_progress: true
 {% if paginator.page == 1 or paginator == nil %}
   {% include garden-updates.html %}
 {% endif %}
-<section class="post-list">
+<section class="post-list" id="entries">
   {% if paginator.page == 1 or paginator == nil %}
-    <h2 class="home-section-title"><svg width="28" height="30" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M5 28C9 23 14 17 24 9M9 23C8 16 11 9 19 6Q24 4 30 3Q29 10 26 15L20 17L24 18Q19 24 9 23Z"/>
-<path d="M4 31Q12 29 24 30M14 18L15 13" stroke-width="1.35"/></svg>Latest articles</h2>
+    <h2 class="home-section-title">{% include sketch.html name="journal" %}Latest entries</h2>
   {% else %}
     <h2 class="visually-hidden">Latest posts</h2>
   {% endif %}
 {% for post in page_posts %}
-    <article class="post-card">
+    <article class="post-card{% if post.layout == 'page' %} short-entry{% endif %}">
+      <p class="post-card-meta">
+        {% if post.layout == 'page' %}
+          {% include page-kind.html kind=post.kind %}
+          <span aria-hidden="true">·</span>
+        {% else %}
+          {% include sketch.html name="article" %}
+        {% endif %}
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time>
+        {% unless post.layout == 'page' %}
+          <span aria-hidden="true">·</span>
+          <span class="reading-time">{% include reading-time.html body=post.content %}</span>
+        {% endunless %}
+      </p>
       <h2 class="post-card-title">
         <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
       </h2>
-      <p class="post-card-meta">
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time>
-        <span class="dot">•</span>
-        {{ post.content | number_of_words | divided_by:200 | plus:1 }} min read
-      </p>
       {% if post.description %}
         <p class="post-card-excerpt">{{ post.description }}</p>
       {% else %}

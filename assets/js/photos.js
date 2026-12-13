@@ -10,12 +10,12 @@
   const clearLink = page.querySelector('#photosClear');
   const surpriseButton = page.querySelector('#photosSurprise');
   const resultSummary = page.querySelector('#photosResultSummary');
-  const filterStatus = page.querySelector('#photosFilterStatus');
-  const filterStatusText = filterStatus && filterStatus.querySelector('.photos-filter-tag');
+  const initialSummary = resultSummary?.textContent;
   const emptyState = page.querySelector('#photosEmpty');
 
   const viewer = page.querySelector('#photoViewer');
   const viewerImage = page.querySelector('#photoViewerImage');
+  const position = page.querySelector('#photoPosition');
   const viewerLocation = page.querySelector('#photoViewerLocation');
   const viewerDate = page.querySelector('#photoViewerDate');
   const viewerOriginal = page.querySelector('#photoViewerOriginal');
@@ -87,15 +87,10 @@
       if (visible) visibleCards.push(card);
     });
 
-    const details = [];
-    if (state.q) details.push(`matching “${state.q}”`);
-    if (state.year) details.push(`from ${state.year}`);
-    if (state.tag) details.push(`tagged #${state.tag}`);
-    const countLabel = pluralize(visibleCards.length, 'photo');
-
-    if (resultSummary) resultSummary.textContent = details.length ? `${countLabel} ${details.join(' · ')}` : `${countLabel} across the years`;
-    if (filterStatus) filterStatus.hidden = details.length === 0;
-    if (filterStatusText) filterStatusText.textContent = `${countLabel}${details.length ? ` ${details.join(' · ')}` : ''}`;
+    const filtered = Object.values(state).some(Boolean);
+    if (resultSummary) resultSummary.textContent = filtered ? pluralize(visibleCards.length, 'photo') : initialSummary;
+    if (clearLink) clearLink.hidden = !filtered;
+    if (surpriseButton) surpriseButton.disabled = !visibleCards.length;
     if (emptyState) emptyState.hidden = visibleCards.length !== 0;
     if (syncUrl) updateUrl(state);
   };
@@ -137,6 +132,7 @@
       viewerNotes.href = noteTag ? `/notes/?tag=${encodeURIComponent(noteTag)}` : '';
       viewerNotes.textContent = noteTag ? `Notes about #${noteTag}` : 'Related notes';
     }
+    if (position) position.textContent = `${visibleCards.indexOf(card) + 1} / ${visibleCards.length}`;
     if (viewerPrevious) viewerPrevious.disabled = visibleCards.length < 2;
     if (viewerNext) viewerNext.disabled = visibleCards.length < 2;
     activeCard = card;

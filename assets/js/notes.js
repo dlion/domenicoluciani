@@ -12,8 +12,7 @@
   const clearLink = page.querySelector('#notesClear');
   const randomButton = page.querySelector('#notesRandom');
   const resultSummary = page.querySelector('#notesResultSummary');
-  const filterStatus = page.querySelector('#notesFilterStatus');
-  const filterStatusText = filterStatus && filterStatus.querySelector('.notes-filter-tag');
+  const initialSummary = resultSummary?.textContent;
   const emptyState = page.querySelector('#notesEmpty');
 
   let visibleNotes = notes.slice();
@@ -93,16 +92,10 @@
     });
 
     updateMonthVisibility();
-    const details = [];
-    if (state.q) details.push(`matching “${state.q}”`);
-    if (state.mood) details.push(`${state.mood} mood`);
-    if (state.year) details.push(`from ${state.year}`);
-    if (state.tag) details.push(`tagged #${state.tag}`);
-    const countLabel = pluralize(visibleNotes.length, 'note');
-
-    if (resultSummary) resultSummary.textContent = details.length ? `${countLabel} ${details.join(' · ')}` : `${countLabel} in the garden`;
-    if (filterStatus) filterStatus.hidden = details.length === 0;
-    if (filterStatusText) filterStatusText.textContent = `${countLabel}${details.length ? ` ${details.join(' · ')}` : ''}`;
+    const filtered = Object.values(state).some(Boolean);
+    if (resultSummary) resultSummary.textContent = filtered ? pluralize(visibleNotes.length, 'note') : initialSummary;
+    if (clearLink) clearLink.hidden = !filtered;
+    if (randomButton) randomButton.disabled = !visibleNotes.length;
     if (emptyState) emptyState.hidden = visibleNotes.length !== 0;
     if (syncUrl) updateUrl(state);
   };

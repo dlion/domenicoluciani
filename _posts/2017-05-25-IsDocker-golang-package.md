@@ -5,6 +5,7 @@ description: I release a simple golang package named IsDocker useful to check if
 tags:
 - engineering
 layout: page
+kind: project
 ---
 
 

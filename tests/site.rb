@@ -27,6 +27,25 @@ end
 
 urls = Nokogiri::XML(read('sitemap.xml')) { |cfg| cfg.strict }.remove_namespaces!.xpath('//loc').map { |loc| URI(loc.text).path }
 articles = JSON.parse(read('posts.json')).map { |post| post['url'] }
+articles.each do |path|
+  article = doc(path)
+  if article.at_css('.dated-page')
+    check(article.at_css('.entry-byline svg path') && article.at_css('.entry-byline time[datetime]'), "Missing page category or date: #{path}")
+    check(!article.at_css('.page-desc'), "Duplicate introduction: #{path}")
+  end
+  check(article.at_css('.article-heading h1, .entry-heading h1') && article.at_css('.post-content'), "Missing article layout: #{path}")
+end
+%w[about photos notes now tags search bookmarks someday stats].each do |section|
+  heading = doc("/#{section}/").at_css('h1.ink-title')
+  check(heading && !heading.text.strip.empty? && heading.at_css('.section-lettering[aria-hidden="true"] path'), "Missing illustrated heading: #{section}")
+end
+about = doc('/about/')
+%w[experience places-ive-been open-source].each do |id|
+  check(about.at_css("##{id} .section-lettering"), "Missing illustrated About section: #{id}")
+end
+check(about.css('.about-links a .section-lettering, .about-next a .section-lettering').size == 4, 'Incomplete About links')
+locations = YAML.load_file('_data/about_places.yml')
+check(about.css('[data-place-entry]').size == locations.size, 'Missing atlas entries')
 archive = []
 check(!urls.empty?, 'Empty sitemap')
 urls.each do |path|
@@ -37,6 +56,17 @@ urls.each do |path|
   if path == '/' || path.start_with?('/page/')
     links = page.css('.post-card-title a').map { |node| node['href'] }
     check(!links.empty?, "Empty page: #{path}")
+    page.css('.post-card').each do |card|
+      target = card.at_css('.post-card-title a')['href']
+      detail = doc(target)
+      estimate = card.at_css('.reading-time')
+      kind = card.at_css('.entry-kind')
+      if detail.at_css('.dated-page')
+        check(!estimate && kind && kind.text.strip == detail.at_css('.entry-kind').text.strip, "Wrong page label: #{target}")
+      else
+        check(!kind && estimate && estimate.text.strip == detail.at_css('.reading-time').text.strip, "Wrong reading time: #{target}")
+      end
+    end
     archive.concat(links)
   end
   page.css('main a[href]').each do |link|

@@ -6,6 +6,7 @@ description: Today I've talked with ItalianCoders about my experience abroad as 
 tags:
 - personal
 layout: page
+kind: discussion
 ---
 
 
@@ -20,4 +21,4 @@ The discussion was in Italian only, sorry for that but I'm pretty sure Youtube c
 
 You can find the video here, enjoy!
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/Gq0UuH5bqmA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+<iframe title="ItalianCoders — Sviluppatori italiani all’estero" width="560" height="315" src="https://www.youtube.com/embed/Gq0UuH5bqmA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>

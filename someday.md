@@ -1,6 +1,7 @@
 ---
 layout: page
-title: Someday 📋
+title: Someday
+sketch: someday
 permalink: /someday/
 updated: 2026-01-21
 summary: "I finally saw the Northern Lights"

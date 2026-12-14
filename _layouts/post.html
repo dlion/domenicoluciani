@@ -43,6 +43,11 @@ layout: default
       {% endif %}
       <span class="dot">•</span>
       <span class="reading-time">{% include reading-time.html body=content %}</span>
+      {% assign tags_sorted = page.tags | sort_natural %}
+      {% for t in tags_sorted %}
+        {% assign slug = t | slugify %}
+        <a class="post-topic" rel="tag" href="{{ '/tags/?t=' | append: slug | relative_url }}">#{{ t | escape }}</a>
+      {% endfor %}
     </div>
 
     {%- comment -%}
@@ -66,7 +71,7 @@ layout: default
       {% if host contains 'images.unsplash.com' or host contains 'unsplash.com' or host contains 'images.pexels.com' %}
         {% assign supports_w = true %}
       {% endif %}
-      {% assign sizes_attr = '(max-width: 780px) 100vw, 980px' %}
+      {% assign sizes_attr = '(max-width: 48rem) 100vw, 48rem' %}
       {% if supports_w %}
         {% assign joiner = '?' %}{% if hero_url contains '?' %}{% assign joiner = '&' %}{% endif %}
         {% assign widths = '480,768,1024,1366,1600' | split: ',' %}
@@ -75,8 +80,8 @@ layout: default
         {% endcapture %}
       {% endif %}
 
-      <figure class="post-hero">
-        <img {% include cover-source.html path=hero url=hero_url height=840 %}
+      <figure class="post-hero{% if site.data.wide_covers contains hero %} wide-cover{% endif %}{% if site.data.previews[hero]['800'].bright %} bright-cover{% endif %}">
+        <img {% include cover-source.html path=hero url=hero_url height=840 sizes=sizes_attr %}
              {% if supports_w %}srcset="{{ hero_srcset | strip }}" sizes="{{ sizes_attr }}"{% endif %}
              alt="{{ page.image_alt | default: page.title }}"
              loading="eager" fetchpriority="high" decoding="async">
@@ -92,45 +97,44 @@ layout: default
   </div>
 
   <footer class="post-footer">
-    <nav class="post-actions" aria-label="Post meta links">
-      <div class="post-actions-column post-actions-column--left">
-        {% if page.tags and page.tags != empty %}
-          <div class="actions-group post-tags">
-            <span class="label">Tags</span>
-            {% assign tags_sorted = page.tags | sort_natural %}
-            {% for t in tags_sorted %}
-              {% assign slug = t | slugify %}
-              <a class="tag" href="{{ '/tags/?t=' | append: slug | relative_url }}">#{{ t }}</a>
-            {% endfor %}
-          </div>
-        {% endif %}
+    <div class="end-mark" aria-hidden="true">
+      <svg viewBox="0 0 86 32" width="86" height="32" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 23Q44 25 80 7M24 23Q12 21 9 11Q21 12 24 23ZM36 21Q26 15 28 5Q39 9 36 21ZM50 18Q44 8 54 3Q56 11 50 18ZM27 23Q19 30 12 29M40 20Q48 29 60 23Q53 18 40 20ZM60 15Q73 19 80 12Q70 10 60 15Z"/>
+      </svg>
+    </div>
+    <nav class="post-actions" id="post-actions" aria-label="Article links">
+      <div class="article-links">
         {% if page.hn_url or page.reddit_url or page.linkedin_url %}
           <div class="actions-group">
-            <span class="label">Discuss</span>
-            {% if page.hn_url %}
-              <a href="{{ page.hn_url }}" rel="nofollow noopener" target="_blank">Hacker News</a>
-            {% endif %}
-            {% if page.reddit_url %}
-              <a href="{{ page.reddit_url }}" rel="nofollow noopener" target="_blank">Reddit</a>
-            {% endif %}
-            {% if page.linkedin_url %}
-              <a href="{{ page.linkedin_url }}" rel="nofollow noopener" target="_blank">LinkedIn</a>
-            {% endif %}
+            <span class="action-label">{% include sketch.html name="discussion" %} Discuss</span>
+            <div class="action-links">
+              {% if page.hn_url %}
+                <a href="{{ page.hn_url }}" rel="nofollow noopener" target="_blank">Join on Hacker News ↗</a>
+              {% endif %}
+              {% if page.reddit_url %}
+                <a href="{{ page.reddit_url }}" rel="nofollow noopener" target="_blank">Join on Reddit ↗</a>
+              {% endif %}
+              {% if page.linkedin_url %}
+                <a href="{{ page.linkedin_url }}" rel="nofollow noopener" target="_blank">Join on LinkedIn ↗</a>
+              {% endif %}
+            </div>
           </div>
         {% endif %}
 
         <div class="actions-group">
-          <span class="label">Share</span>
-          <a href="https://news.ycombinator.com/submitlink?u={{ share_url_escaped }}&t={{ share_title_escaped }}" rel="noopener" target="_blank">HN</a>
-          <a href="https://www.reddit.com/submit?url={{ share_url_escaped }}&title={{ share_title_escaped }}" rel="noopener" target="_blank">Reddit</a>
-          <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ share_url_escaped }}&title={{ share_title_escaped }}" rel="noopener" target="_blank">LinkedIn</a>
-          <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url_escaped }}" rel="noopener" target="_blank">Facebook</a>
-          <a href="https://twitter.com/intent/tweet?text={{ share_title_escaped }}&url={{ share_url_escaped }}" rel="noopener" target="_blank">X/Twitter</a>
+          <span class="action-label">{% include sketch.html name="send" %} Share</span>
+          <div class="action-links">
+            <a href="https://news.ycombinator.com/submitlink?u={{ share_url_escaped }}&t={{ share_title_escaped }}" rel="noopener" target="_blank">Hacker News</a>
+            <a href="https://www.reddit.com/submit?url={{ share_url_escaped }}&title={{ share_title_escaped }}" rel="noopener" target="_blank">Reddit</a>
+            <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ share_url_escaped }}&title={{ share_title_escaped }}" rel="noopener" target="_blank">LinkedIn</a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url_escaped }}" rel="noopener" target="_blank">Facebook</a>
+            <a href="https://twitter.com/intent/tweet?text={{ share_title_escaped }}&url={{ share_url_escaped }}" rel="noopener" target="_blank">X</a>
+          </div>
         </div>
       </div>
 
-      <div class="post-actions-column post-actions-column--right">
-        <a class="rss" href="{{ '/feed.xml' | relative_url }}">Subscribe via RSS</a>
+      <div class="author-links">
+        <a class="rss" href="{{ '/feed.xml' | relative_url }}">{% include sketch.html name="rss" %} Subscribe via RSS</a>
         {% include kofi-button.html %}
         {% include human-badge.html %}
       </div>

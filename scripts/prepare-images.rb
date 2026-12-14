@@ -58,6 +58,15 @@ jobs.sort.each do |url, widths|
     end
     target = File.exist?(dest) ? dest : source
     record[width] = { key: key, src: "/#{target}" }
+    if width == 800 && url.start_with?('/assets/images/covers/')
+      bright = cached['bright'] if cached && cached['key'] == key
+      if bright.nil?
+        sample = IO.popen(['magick', target, '-thumbnail', '32x32', '-background', 'black',
+                           '-alpha', 'remove', '-colorspace', 'Gray', '-format', '%[fx:mean]', 'info:'], &:read)
+        bright = Float(sample) >= 0.64
+      end
+      record[width][:bright] = bright
+    end
     if width == 640 || url.start_with?('/assets/images/posts/')
       size = cached && cached['key'] == key && cached['size']
       size ||= IO.popen(['magick', 'identify', '-format', '%w %h', target], &:read).split.map(&:to_i)

@@ -347,54 +347,38 @@
     syncNavA11y();
   }
 
-  // Tags page enhancements: chip-driven filtering (+ support for query param t and hash)
-  (function() {
-    var page = document.querySelector('.tags-page');
-    if (!page) return;
-    var chips = Array.prototype.slice.call(document.querySelectorAll('.tag-chip'));
-    var sections = Array.prototype.slice.call(document.querySelectorAll('.tag-section'));
-
-    function setActive(slug) {
-      chips.forEach(function(c){ c.classList.toggle('is-active', c.dataset.tag === slug || (slug==='all' && c.dataset.tag==='all')); });
+  // Keep the topic selector in view on direct visits and history navigation.
+  const topics = document.querySelector('.tags-page');
+  if (topics) {
+    const links = Array.from(topics.querySelectorAll('.tag-chip'));
+    const sections = Array.from(topics.querySelectorAll('.tag-section'));
+    function filterTopics() {
+      const requested = new URLSearchParams(location.search).get('t') || location.hash.slice(1);
+      const selected = sections.some(section => section.dataset.tag === requested) ? requested : 'all';
+      links.forEach(link => {
+        const active = link.dataset.tag === selected;
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      sections.forEach(section => {
+        section.hidden = selected !== 'all' && section.dataset.tag !== selected;
+      });
     }
-    function showOnly(slug) {
-      if (!slug || slug === 'all') {
-        sections.forEach(function(sec){ sec.style.display = ''; });
-        setActive('all');
-        return;
-      }
-      sections.forEach(function(sec){ sec.style.display = (sec.dataset.tag === slug) ? '' : 'none'; });
-      setActive(slug);
-      // Scroll to visible section with slight offset
-      var target = document.getElementById(slug);
-      if (target) {
-        var y = target.getBoundingClientRect().top + window.scrollY - 70;
-        window.scrollTo({ top: y, behavior: 'smooth' });
-      }
-    }
-
-    function getParam(name){
-      var m = new URLSearchParams(window.location.search).get(name);
-      return m ? m.toString() : null;
-    }
-
-    chips.forEach(function(chip){
-      chip.addEventListener('click', function(e){
-        var slug = chip.dataset.tag;
-        showOnly(slug);
-        if (history && history.replaceState) {
-          var url = new URL(window.location.href);
-          if (slug === 'all') { url.searchParams.delete('t'); }
-          else { url.searchParams.set('t', slug); }
-          history.replaceState(null, '', url.toString());
-        }
-        e.preventDefault();
+    links.forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+        event.preventDefault();
+        const url = new URL(location.href);
+        url.hash = '';
+        if (link.dataset.tag === 'all') url.searchParams.delete('t');
+        else url.searchParams.set('t', link.dataset.tag);
+        if (url.href !== location.href) history.pushState(null, '', url);
+        filterTopics();
       });
     });
-
-    // Initial state: ?t=slug or #slug fallback
-    var init = getParam('t') || (location.hash ? location.hash.slice(1) : 'all');
-    showOnly(init);
-  })();
-
+    window.addEventListener('popstate', filterTopics);
+    window.addEventListener('hashchange', filterTopics);
+    filterTopics();
+  }
 })();

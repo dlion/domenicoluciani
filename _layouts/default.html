@@ -16,7 +16,7 @@ layout: none
       })();
     </script>
     <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=2' | relative_url }}"></script>
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=30' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=35' | relative_url }}">
 
     {% assign page_title = page.title | default: site.title %}
     {% if page.url == '/' or page_title == 'Home' %}
@@ -102,13 +102,22 @@ layout: none
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <p>© {{ "now" | date: "%Y" }} {{ site.author | default: site.title }} · <a href="{{ '/feed.xml' | relative_url }}">RSS</a></p>
-        <p class="social">
-          {% for l in site.links %}
-            <a href="{{ l.url }}" rel="{{ l.rel | default: 'nofollow' }}">{{ l.label }}</a>{% unless forloop.last %} · {% endunless %}
-          {% endfor %}
-        </p>
+      <div class="wrap">
+        <div class="garden-horizon" aria-hidden="true">
+          <svg width="114" height="44" viewBox="0 0 114 44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 36Q21 37 37 34Q54 28 75 34Q90 37 112 36M37 39Q54 36 66 38M76 40L82 40"/>
+            <path d="M57 32Q53 18 67 11M56 26Q54 19 43 16M55 23C47 27 38 22 34 12Q50 11 55 23ZM59 19C59 9 70 4 81 5Q74 20 59 19ZM28 34L23 29M32 34L33 27M85 34Q86 29 92 28"/>
+          </svg>
+        </div>
+        <div class="footer-inner">
+          <small>© {{ "now" | date: "%Y" }} <a href="{{ '/' | relative_url }}">{{ site.author | default: site.title }}</a></small>
+          <nav aria-label="Feed and social profiles">
+            <a class="footer-feed" href="{{ '/feed.xml' | relative_url }}">{% include sketch.html name="rss" %} RSS</a>
+            {% for l in site.links %}
+              <a href="{{ l.url }}" rel="{{ l.rel | default: 'nofollow' }}">{{ l.label }}</a>
+            {% endfor %}
+          </nav>
+        </div>
       </div>
     </footer>
 
@@ -195,6 +204,6 @@ layout: none
         <script src="{{ '/assets/js/' | append: js | append: '.js?v=7' | relative_url }}" defer></script>
       {% endfor %}
     {% endif %}
-    <script data-cfasync="false" src="{{ '/assets/js/main.js?v=3' | relative_url }}" defer></script>
+    <script data-cfasync="false" src="{{ '/assets/js/main.js?v=4' | relative_url }}" defer></script>
   </body>
 </html>

@@ -3,6 +3,6 @@
 src="{% if images %}{{ images['1600'].src | relative_url }}{% else %}{{ include.url | escape }}{% endif %}"
 {% if images and dimensions[0] > 800 and images['800'].src != images['1600'].src %}
   srcset="{{ images['800'].src | relative_url }} 800w, {{ images['1600'].src | relative_url }} {% if images['1600'].src == include.path %}{{ dimensions[0] }}{% else %}{{ dimensions[0] | at_most: 1600 }}{% endif %}w"
-  sizes="(max-width: 980px) 100vw, 980px"
+  sizes="{{ include.sizes | default: '(max-width: 980px) 100vw, 980px' }}"
 {% endif %}
 width="{{ dimensions[0] | default: 1600 }}" height="{{ dimensions[1] | default: include.height }}"

@@ -17,8 +17,8 @@ permalink: /bookmarks.json
     "date": "{{ post.date | date: "%Y-%m-%d" }}",
     "tags": [{% for t in post.tags %}{{ t | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}],
     "description": {{ post.description | default: '' | jsonify }},
-    "excerpt": {{ post.excerpt | strip_html | strip_newlines | jsonify }},
-    "content": {{ post.content | strip_html | strip_newlines | jsonify }}
+    "excerpt": {{ post.excerpt | strip_html | normalize_whitespace | jsonify }},
+    "content": {{ post.content | strip_html | normalize_whitespace | jsonify }}
   }{% unless forloop.last %},{% endunless %}
 {% endfor %}
 ]

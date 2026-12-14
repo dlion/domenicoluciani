@@ -6,27 +6,39 @@ hide_progress: true
 ---
 <section class="search">
   <h1 class="ink-title">{% include section-title.html icon="search" title=page.title %}</h1>
-  <input id="searchInput" class="search-input" type="search" placeholder="Search articles…"
-         aria-label="Search articles">
+  <input id="searchInput" class="search-input" type="search" placeholder="Search articles, notes and bookmarks…" aria-label="Search articles, notes and bookmarks">
   <div class="search-options" role="radiogroup" aria-label="Search in">
-    <label class="search-option"><input name="scope" type="radio" value="posts" checked> Articles</label>
-    <label class="search-option"><input name="scope" type="radio" value="notes"> Notes</label>
-    <label class="search-option"><input name="scope" type="radio" value="bookmarks"> Bookmarks</label>
+    {% assign filters = 'all,posts,notes,bookmarks' | split: ',' %}
+    {% assign labels = 'All,Articles,Notes,Bookmarks' | split: ',' %}
+    {% for filter in filters %}
+      <label class="search-option">
+        <input class="visually-hidden" name="scope" type="radio" value="{{ filter }}"{% if forloop.first %} checked{% endif %}>
+        <span>{{ labels[forloop.index0] }}</span>
+      </label>
+    {% endfor %}
   </div>
-  <ul id="results" class="search-results" aria-live="polite"></ul>
+  <p id="resultCount" role="status"></p>
+  <ul id="results" class="search-results"></ul>
+  <noscript>Search requires JavaScript. <a href="{{ '/tags/' | relative_url }}">Browse by topic</a>.</noscript>
 </section>
 <script>
   (function() {
     const input = document.getElementById('searchInput');
     const results = document.getElementById('results');
+    const count = document.getElementById('resultCount');
     const scopes = document.querySelectorAll('input[name="scope"]');
     const indexes = new Map();
     const normalize = value => String(value || '').trim().replace(/\s+/g, ' ');
     let revision = 0;
-    var urls = {
+    const urls = {
       posts: {{ "/posts.json" | relative_url | jsonify }},
       bookmarks: {{ "/bookmarks.json" | relative_url | jsonify }},
       notes: {{ "/notes.json" | relative_url | jsonify }}
+    };
+    const types = {
+      posts: ['Article', {% capture icon %}{% include sketch.html name="article" %}{% endcapture %}{{ icon | jsonify }}],
+      notes: ['Note', {% capture icon %}{% include sketch.html name="notes" %}{% endcapture %}{{ icon | jsonify }}],
+      bookmarks: ['Bookmarks', {% capture icon %}{% include sketch.html name="bookmarks" %}{% endcapture %}{{ icon | jsonify }}]
     };
 
     function escapeHtml(str) {
@@ -44,78 +56,44 @@ hide_progress: true
       return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    function highlight(text, query) {
-      if (!text) return '';
-      if (!query) return escapeHtml(text);
-      const pattern = new RegExp('(' + escapeRegExp(query) + ')', 'ig');
+    function highlight(text, pattern) {
       return text.split(pattern).map((part, i) => i % 2
-        ? '<mark class="search-hit">' + escapeHtml(part) + '</mark>'
+        ? '<mark>' + escapeHtml(part) + '</mark>'
         : escapeHtml(part)).join('');
     }
 
-    function buildSnippet(text, query, radius, idx) {
-      if (!text || !query) return '';
-      var q = query.toLowerCase();
-      if (idx === -1) return '';
-      var start = Math.max(0, idx - radius);
-      var end = Math.min(text.length, idx + q.length + radius);
-      var prefix = start > 0 ? '…' : '';
-      var suffix = end < text.length ? '…' : '';
-      return prefix + text.slice(start, end) + suffix;
+    // Prefer a whole word in any field over a substring, then title over body.
+    function rank(post, word, partial, query) {
+      for (const pattern of [word, partial]) {
+        const fields = [post.title, post.desc, post.content];
+        for (let i = 0; i < fields.length; i++) {
+          const hit = pattern.exec(fields[i]);
+          if (!hit) continue;
+          const index = hit.index;
+          const source = i ? fields[i] : post.desc || post.excerpt;
+          const startAt = i ? Math.min(index - 52, source.length - 155) : 0;
+          const space = source.indexOf(' ', startAt);
+          const start = startAt > 0 && space >= 0 && space < index ? space + 1 : 0;
+          const hitEnd = i ? index + hit[0].length : 0;
+          const limit = Math.max(start + 155, hitEnd);
+          const boundary = source.lastIndexOf(' ', limit);
+          const end = source.length > limit && boundary > limit - 24 && boundary >= hitEnd ? boundary : limit;
+          const snippet = (start ? '…' : '') + source.slice(start, end) + (source.length > end ? '…' : '');
+          const aliasPenalty = pattern === word && hit[0].length > query.length ? 0.5 : 0;
+          return { post, pattern, snippet, score: (pattern === word ? aliasPenalty : 3) + i };
+        }
+      }
     }
 
-    function render(list, query) {
-      if (!query) {
-        results.innerHTML = '';
-        return;
-      }
-
-      if (!list.length) {
-        results.innerHTML = '<li class="search-empty">No results for <strong>&ldquo;' + escapeHtml(query) + '&rdquo;</strong>. Try another keyword.</li>';
-        return;
-      }
-
-      results.innerHTML = list.map(function(item) {
-        var p = item.post || item;
-        var description = p.desc || p.excerpt || '';
-        var titleHtml = highlight(p.title, query);
-        var descHtml = description ? '<div class="desc">' + highlight(description, query) + '</div>' : '';
-        var snippet = '';
-        if (item.contentHit) {
-          snippet = buildSnippet(p.content, query, 60, item.position);
-        }
-        var snippetHtml = snippet ? '<div class="desc content-snippet">Content: ' + highlight(snippet, query) + '</div>' : '';
-        var where = [];
-        if (item.titleHit) where.push('Title');
-        if (item.descHit) where.push('Description');
-        if (item.contentHit) where.push('Content');
-        var whereHtml = where.length ? '<span class="search-hits">Found in: ' + where.join(', ') + '</span>' : '';
-        var classes = 'search-item';
-        if (p.type === 'note') {
-          classes += ' is-note';
-        } else if (p.type === 'bookmark') {
-          classes += ' is-bookmark';
-        }
-        return '<li class="'+classes+'"><a href="'+escapeHtml(p.url)+'">'+titleHtml+'</a><div class="meta">'+p.date+whereHtml+'</div>'+descHtml+snippetHtml+'</li>';
-      }).join('');
-    }
-
-    function normalizeData(list, type) {
-      return (list || []).map(function(item) {
-        var tags = Array.isArray(item.tags) ? item.tags : [];
-        const post = {
-          title: normalize(item.title),
-          url: item.url || '',
-          date: item.date || '',
-          desc: normalize(item.description),
-          excerpt: normalize(item.excerpt),
-          content: normalize(item.content),
-          type: type || item.type || 'post',
-          tags: tags.map(function(tag) { return String(tag || '').toLowerCase(); })
-        };
-        post.search = { title: post.title.toLowerCase(), desc: post.desc.toLowerCase(), content: post.content.toLowerCase() };
-        return post;
-      });
+    const dateFormat = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+    function resultRow({post, pattern, snippet}) {
+      const [label, icon] = types[post.scope];
+      const date = post.date ? dateFormat.format(new Date(post.date)) : '';
+      const title = post.scope === 'notes' && post.title.startsWith('Note - ') ? 'Note' : post.title;
+      return '<li class="search-item is-' + post.scope.slice(0,-1) + '"><a href="' + escapeHtml(post.url) + '">' +
+        '<span class="result-meta">' + icon + label + ' · ' + date + '</span>' +
+        (title === 'Note' ? '' : '<span class="topic-title">' + highlight(title, pattern) + '</span>') +
+        (snippet ? '<span class="result-excerpt">' + highlight(snippet, pattern) + '</span>' : '') + '</a></li>';
     }
 
     function loadIndex(scope) {
@@ -123,11 +101,13 @@ hide_progress: true
         const request = fetch(urls[scope]).then(response => {
           if (!response.ok) throw new Error('Index unavailable');
           return response.json();
-        }).then(json => normalizeData(json, scope.slice(0, -1)))
-          .catch(error => {
-            indexes.delete(scope);
-            throw error;
-          });
+        }).then(items => items.map(item => ({
+          scope, url: item.url, date: item.date || '', title: normalize(item.title),
+          desc: normalize(item.description), content: normalize(item.content), excerpt: normalize(item.excerpt)
+        }))).catch(error => {
+          indexes.delete(scope);
+          throw error;
+        });
         indexes.set(scope, request);
       }
       return indexes.get(scope);
@@ -136,37 +116,56 @@ hide_progress: true
     async function runSearch() {
       const current = ++revision;
       const scope = document.querySelector('input[name="scope"]:checked').value;
-      const label = 'Search ' + (scope === 'posts' ? 'articles' : scope);
+      const label = 'Search ' + (scope === 'all' ? 'articles, notes and bookmarks' : scope === 'posts' ? 'articles' : scope);
       input.placeholder = label + '…';
       input.setAttribute('aria-label', label);
       const query = normalize(input.value);
-      if (!query) return render([], '');
-      const term = query.toLowerCase();
-      results.innerHTML = '<li class="search-empty">Loading search index…</li>';
+      const url = new URL(window.location.href);
+      if (query) url.searchParams.set('q', query);
+      else url.searchParams.delete('q');
+      if (scope === 'all') url.searchParams.delete('scope');
+      else url.searchParams.set('scope', scope);
+      if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+      results.innerHTML = '';
+      count.textContent = query ? 'Loading results…' : '';
+      if (!query) return;
       let data;
       try {
-        data = await loadIndex(scope);
+        const selected = scope === 'all' ? Object.keys(urls) : [scope];
+        data = (await Promise.all(selected.map(loadIndex))).flat();
       } catch {
         if (current !== revision) return;
-        results.innerHTML = '<li class="search-empty">Could not load results. <button type="button">Retry</button></li>';
+        count.textContent = 'Could not load results.';
+        results.innerHTML = '<li><button type="button">Retry</button></li>';
         results.querySelector('button').addEventListener('click', runSearch);
         return;
       }
       if (current !== revision) return;
-      const matches = [];
-      for (const post of data) {
-        const titleHit = post.search.title.includes(term);
-        const descHit = post.search.desc.includes(term);
-        const position = post.search.content.indexOf(term);
-        if (titleHit || descHit || position >= 0) {
-          matches.push({ post, titleHit, descHit, position, contentHit: position >= 0 });
-        }
+      const term = escapeRegExp(query);
+      const wholeTerm = /^go$/i.test(query) ? 'go(?:lang)?' : term;
+      const word = new RegExp('(?<![\\p{L}\\p{N}_])(' + wholeTerm + ')(?![\\p{L}\\p{N}_])', 'iu');
+      const partial = new RegExp('(' + term + ')', 'iu');
+      let matches = data.map(post => rank(post, word, partial, query)).filter(Boolean);
+      // Avoid incidental hits like “negotiating” for Go, while retaining prefix searches.
+      if (query.length <= 2 && matches.some(m => m.pattern === word)) {
+        matches = matches.filter(m => m.pattern === word || (m.score === 3 && !/^go$/i.test(query)));
       }
-      render(matches, query);
+      matches.sort((a,b) => a.score - b.score || b.post.date.localeCompare(a.post.date));
+      count.textContent = matches.length ? matches.length + (matches.length === 1 ? ' result' : ' results') :
+        'No results for “' + query + '”. Try another keyword.';
+      results.innerHTML = matches.map(resultRow).join('');
     }
 
+    function restoreSearch() {
+      const params = new URL(window.location.href).searchParams;
+      input.value = params.get('q') || '';
+      const scope = params.get('scope');
+      for (const control of scopes) control.checked = control.value === (Object.hasOwn(urls, scope) ? scope : 'all');
+      return runSearch();
+    }
     input.addEventListener('input', runSearch);
     scopes.forEach(control => control.addEventListener('change', runSearch));
-    window.addEventListener('pageshow', runSearch);
+    window.addEventListener('pageshow', restoreSearch);
+    window.addEventListener('popstate', restoreSearch);
   })();
 </script>

@@ -5,17 +5,21 @@ const html = fs.readFileSync('_site/search/index.html', 'utf8');
 const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map(match => match[1]).find(script => script.includes('function runSearch'));
 const requests = [];
-const scope = { value: 'posts' };
+const scopes = ['all','posts','notes','bookmarks'].map(value => ({value, checked: value === 'posts', addEventListener() {}}));
+const count = {};
+const location = {href: 'https://example.com/search/'};
+const handlers = {};
 const retry = { addEventListener(_, fn) { this.run = fn; } };
 const input = { setAttribute() {}, addEventListener(_, fn) { this.run = fn; } };
 const results = { querySelector: () => retry };
 vm.runInNewContext(code, {
   fetch: url => new Promise(resolve => requests.push({url, resolve})),
-  window: { addEventListener() {} },
+  URL,
+  window: { location, history: {replaceState(_, __, url) { location.href = url.href; }}, addEventListener(name, fn) {handlers[name] = fn;} },
   document: {
-    getElementById: id => id === 'results' ? results : input,
-    querySelector: () => scope,
-    querySelectorAll: () => []
+    getElementById: id => id === 'results' ? results : id === 'resultCount' ? count : input,
+    querySelector: () => scopes.find(s=>s.checked),
+    querySelectorAll: () => scopes
   }
 });
 function search(value) {
@@ -29,13 +33,21 @@ function reply(index, title) {
   const first = search('d');
   const second = search(' DNS    resolver ');
   assert.equal(requests.length, 1);
-  assert.match(results.innerHTML, /Loading/);
-  reply(0, 'DNS Resolver');
+  assert.match(count.textContent, /Loading/);
+  requests[0].resolve({ok:true, json: () => [
+    {title:'DNS Resolver',url:'/dns',content:'negotiating'},
+    {title:'Golang',url:'/golang'},
+    {title:'Go plugins',url:'/go'},
+    {title:'<script> & Go',url:'/escape'}
+  ]});
   await Promise.all([first, second]);
   assert.match(results.innerHTML, /DNS Resolver<\/mark>/);
-  scope.value = 'notes';
+  assert.equal(new URL(location.href).searchParams.get('q'), 'DNS resolver');
+  scopes[1].checked = false;
+  scopes[2].checked = true;
   const slow = search('note');
-  scope.value = 'bookmarks';
+  scopes[2].checked = false;
+  scopes[3].checked = true;
   const failure = search('test');
   requests[2].resolve({ok:false});
   await failure;
@@ -50,5 +62,22 @@ function reply(index, title) {
   assert.equal(results.innerHTML, before);
   await search('');
   assert.equal(results.innerHTML, '');
-  console.log('Search passed: shared request, spaces, error, retry, stale response, clear');
+  location.href = 'https://example.com/search/?q=Go';
+  await handlers.pageshow();
+  assert.equal(input.value,'Go');
+  assert.equal(scopes[0].checked,true);
+  assert.equal(requests.length,4);
+  assert.match(results.innerHTML,/href="\/go"/);
+  assert.match(results.innerHTML,/href="\/golang"/);
+  assert.ok(results.innerHTML.indexOf('/go"') < results.innerHTML.indexOf('/golang"'));
+  assert.doesNotMatch(results.innerHTML,/negotiating|href="\/dns"|<script>/);
+  assert.match(results.innerHTML,/&lt;script&gt;/);
+  await search('note');
+  assert.match(results.innerHTML,/is-note/);
+  location.href = 'https://example.com/search/?scope=bookmarks&q=note';
+  await handlers.popstate();
+  assert.match(count.textContent,/No results/);
+  await search('');
+  assert.equal(location.href,'https://example.com/search/?scope=bookmarks');
+  console.log('Search passed: cache, spacing, retry, stale responses, ranking, escaping, filters and URL restoration');
 })();

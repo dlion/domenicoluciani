@@ -103,6 +103,8 @@ keys = timeline.map { |item| item.fetch('date').strftime('now-%Y%m%d') }.sort.re
 entries = diary.css('.diary-latest, .diary-entry')
 check(keys.uniq == keys && entries.map { |entry| entry['id'] } == keys, 'Missing or misplaced diary entry')
 check(diary.css('.diary-latest').size == 1, 'Expected one latest update')
+check(diary.css('.diary details details').empty?, 'Nested disclosures in Now')
+check(diary.css('.diary-latest .diary-topic[open]').empty?, 'Latest topics should start collapsed')
 entries.each do |entry|
   check(entry.at_css('.timeline-body') && entry.at_css('time'), "Incomplete diary entry #{entry['id']}")
   next unless (link = entry.at_css('.diary-photos'))

@@ -30,13 +30,17 @@
       {% assign attributes = heading | split: '>' | first %}
       {% assign title_html = heading | remove_first: attributes | remove_first: '>' %}
       {% assign text = section | split: '</h3>' | last %}
-      <details class="diary-topic" {{ attributes }}{% if forloop.first %} open{% endif %}>
-        <summary><h3>{{ title_html }}</h3></summary>
+      {% if include.latest %}
+        <details class="diary-topic" {{ attributes }}>
+          <summary><h3>{{ title_html }}</h3></summary>
+      {% else %}
+        <h4 {{ attributes }}>{{ title_html }}</h4>
+      {% endif %}
         {% include inline-images.html html=text %}
         {% if include.entry.photo_tag and attributes contains '-travels' %}
           <a class="diary-photos" href="{{ '/photos/' | relative_url }}?tag={{ include.entry.photo_tag | url_encode }}&amp;year={{ include.entry.date | date: '%Y' }}">{% include sketch.html name="photos" %}See photos from {{ include.entry.photo_tag | capitalize | escape }}</a>
         {% endif %}
-      </details>
+      {% if include.latest %}</details>{% endif %}
     {% endfor %}
   </div>
 {% if include.latest %}</section>{% else %}</details>{% endif %}

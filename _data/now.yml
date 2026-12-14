@@ -345,18 +345,18 @@ timeline:
   - date: 2026-11-08
     summary: "Back in **Thailand** with the team"
     body: |-
+      <div class="now-gallery now-gallery-uncropped">
+        <img src="/assets/images/about/travels/2026/thailand1.jpg" alt="Neon signs above the crowd on Walking Street in Pattaya" loading="lazy">
+        <img src="/assets/images/about/travels/2026/thailand2.jpg" alt="A golden Buddha beneath chandeliers in a crowded temple hall" loading="lazy">
+        <img src="/assets/images/about/travels/2026/thailand3.jpg" alt="White serpents lining the steps to a gilded temple entrance" loading="lazy">
+      </div>
+
       ### Travels ✈️
       - Back in Thailand 🇹🇭. My first trip to Asia was around 2024, and I still remember waking up in a floating house in a national park. That trip took me from Bangkok down to Krabi and the islands. This time I came over from Vietnam with a week in Pattaya on the calendar and a chance to explore the north afterwards.
       - I had fun in Pattaya with my colleagues, but I doubt I'd pick it for a holiday. After a couple of nights there I was ready to swap the crowds and nightlife for a trail. I left Pattaya on Saturday and arrived in Chiang Mai that same day. It was much more my kind of place. I could see why so many remote workers had settled there, and it still felt like a city going about its day.
       - On Sunday I hiked up to Doi Suthep. 🥾 I also got to visit Doi Inthanon, Thailand's highest mountain, during my stay. On Monday I went out exploring again and started running a fever.
       - Two or three days later I headed to Chiang Rai. My fever eased while I was there. I liked how small the city felt after Chiang Mai, and I'd love to go back when I've got the energy to explore more of the countryside. I flew back to Bangkok for a last couple of days before heading home to Málaga.
       - I'm already thinking about going back. Maybe Chiang Mai again, then on to Pai before heading south for some time on Koh Tao and another visit to Krabi and the Phi Phi Islands. I guess I wasn't quite done with Thailand after all. 🏝️
-
-      <div class="now-gallery now-gallery-uncropped">
-        <img src="/assets/images/about/travels/2026/thailand1.jpg" alt="Neon signs above the crowd on Walking Street in Pattaya" loading="lazy">
-        <img src="/assets/images/about/travels/2026/thailand2.jpg" alt="A golden Buddha beneath chandeliers in a crowded temple hall" loading="lazy">
-        <img src="/assets/images/about/travels/2026/thailand3.jpg" alt="White serpents lining the steps to a gilded temple entrance" loading="lazy">
-      </div>
 
       ### Work 🧑🏻‍💻
       - Our whole Infrastructure department at Deel spent a week working together in Pattaya. We rented a coworking space, got a lot done, went for lunch together and even found time for go-karting. It was good to sit across the table from people I usually only talk to on Slack.

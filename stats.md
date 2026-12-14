@@ -233,34 +233,35 @@ extra_css:
 {% assign original_tag_names = original_tags_pipe | remove_first: '|' | split: '|' %}
 {% assign original_unique_tags = 0 %}
 {% assign original_single_use_tags = 0 %}
-{% assign top_original_tag = '' %}
+{% assign original_tag_counts = '' | split: '' %}
+{% assign recent_tag_counts = '' | split: '' %}
 {% assign top_original_tag_count = 0 %}
-{% capture original_tag_records %}
-  {% for tag_name in original_tag_names %}
-    {% if tag_name != '' %}
-      {% assign original_unique_tags = original_unique_tags | plus: 1 %}
-      {% assign tag_hits = 0 %}
-      {% assign recent_tag_hits = 0 %}
-      {% for post in original_posts %}
-        {% assign post_tags_downcase = post.tags | join: '|' | downcase | split: '|' %}
-        {% if post_tags_downcase contains tag_name %}
-          {% assign tag_hits = tag_hits | plus: 1 %}
-          {% assign tag_year = post.date | date: '%Y' | plus: 0 %}
-          {% if tag_year >= recent_year_boundary %}
-            {% assign recent_tag_hits = recent_tag_hits | plus: 1 %}
-          {% endif %}
-        {% endif %}
-      {% endfor %}
-      {% if tag_hits == 1 %}{% assign original_single_use_tags = original_single_use_tags | plus: 1 %}{% endif %}
-      {% if tag_hits > top_original_tag_count %}
-        {% assign top_original_tag_count = tag_hits %}
-        {% assign top_original_tag = tag_name %}
-      {% endif %}
-      {{ tag_hits | plus: 100000 }}::{{ tag_name | replace: '::', '-' }}::{{ tag_hits }}::{{ recent_tag_hits }}|~|
-    {% endif %}
-  {% endfor %}
-{% endcapture %}
-{% assign original_tag_records_sorted = original_tag_records | split: '|~|' | sort | reverse %}
+{%- for tag_name in original_tag_names -%}
+  {%- if tag_name != '' -%}
+    {%- assign original_unique_tags = original_unique_tags | plus: 1 -%}
+    {%- assign tag_hits = 0 -%}
+    {%- assign recent_tag_hits = 0 -%}
+    {%- for post in original_posts -%}
+      {%- assign post_tags_downcase = post.tags | join: '|' | downcase | split: '|' -%}
+      {%- if post_tags_downcase contains tag_name -%}
+        {%- assign tag_hits = tag_hits | plus: 1 -%}
+        {%- assign tag_year = post.date | date: '%Y' | plus: 0 -%}
+        {%- if tag_year >= recent_year_boundary -%}
+          {%- assign recent_tag_hits = recent_tag_hits | plus: 1 -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if tag_hits == 1 -%}{%- assign original_single_use_tags = original_single_use_tags | plus: 1 -%}{%- endif -%}
+    {%- if tag_hits > top_original_tag_count -%}
+      {%- assign top_original_tag_count = tag_hits -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- assign tag_hits = 0 -%}
+    {%- assign recent_tag_hits = 0 -%}
+  {%- endif -%}
+  {%- assign original_tag_counts = original_tag_counts | push: tag_hits -%}
+  {%- assign recent_tag_counts = recent_tag_counts | push: recent_tag_hits -%}
+{%- endfor -%}
 
 {% comment %}Incoming-link analysis: bounded to original articles.{% endcomment %}
 {% assign posts_without_incoming = 0 %}
@@ -729,25 +730,18 @@ extra_css:
     <h3>Original topics</h3>
     <p class="panel-subtitle">Recent means {{ recent_year_boundary }}–{{ now_year }}. Bookmark tags are excluded.</p>
     <div class="topic-grid">
-      {% for desired_hits in (1..top_original_tag_count) reversed %}
-        {% for tag_name in original_tag_names %}
-          {% if tag_name != '' %}
-            {% assign tag_hits = 0 %}{% assign recent_hits = 0 %}
-            {% for post in original_posts %}
-              {% assign post_tags_downcase = post.tags | join: '|' | downcase | split: '|' %}
-              {% if post_tags_downcase contains tag_name %}
-                {% assign tag_hits = tag_hits | plus: 1 %}
-                {% assign tag_year = post.date | date: '%Y' | plus: 0 %}
-                {% if tag_year >= recent_year_boundary %}{% assign recent_hits = recent_hits | plus: 1 %}{% endif %}
-              {% endif %}
-            {% endfor %}
-            {% if tag_hits == desired_hits %}
-              {% assign topic_pct = tag_hits | times: 100.0 | divided_by: original_count %}
+      {%- for desired_hits in (1..top_original_tag_count) reversed -%}
+        {%- for tag_name in original_tag_names -%}
+          {%- if tag_name != '' -%}
+            {%- assign tag_hits = original_tag_counts[forloop.index0] -%}
+            {%- assign recent_hits = recent_tag_counts[forloop.index0] -%}
+            {%- if tag_hits == desired_hits -%}
+              {%- assign topic_pct = tag_hits | times: 100.0 | divided_by: original_count -%}
               <div class="topic-row"><a href="{{ '/tags/?t=' | append: tag_name | uri_escape | relative_url }}">{{ tag_name }}</a><div class="topic-track"><i style="width: {{ topic_pct }}%"></i></div><strong>{{ tag_hits }}</strong><small>{{ recent_hits }} recent</small></div>
-            {% endif %}
-          {% endif %}
-        {% endfor %}
-      {% endfor %}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
     </div>
   </article>
 </section>

@@ -13,7 +13,7 @@ From today this blog is full encrypted by a full SSL protocol, for free. How?
 
 I run this blog **for free**, I don't need anything else than my Github's account, this is possible using [Github Pages](https://pages.github.com/) and [Jekyll](https://jekyllrb.com/)
 
-You can find the repo of this blog [here](https://github.com/dlion/domenicoluciani), it's totally opensource. **The only thing I pay is my domain, nothing else**.
+This blog is open source. **The only thing I pay is my domain, nothing else**.
 
 In the past I activated a [flexible SSL encryption](https://support.cloudflare.com/hc/en-us/articles/200170416-What-do-the-SSL-options-mean-) thanks to [Cloudflare](https://cloudflare.com) but as you can read the connection between cloudflare and the server is not encrypted. ❌
 

@@ -1,0 +1,21 @@
+<ol class="career-list" role="list">
+  {% for job in include.jobs %}
+    <li{% if job.to == 'present' %} class="career-current"{% endif %}>
+      <span class="career-dates">{{ job.from }}{% unless job.from == job.to %} – {{ job.to }}{% endunless %}</span>
+      <div>
+        <h3>{% if job.url %}<a href="{{ job.url }}" target="_blank" rel="noopener">{{ job.org | escape }}</a>{% else %}{{ job.org | escape }}{% endif %}</h3>
+        {% if job.roles %}
+          {% for position in job.roles %}
+            <div class="career-position">
+              <p class="career-role">{{ position.role | escape }} <span>{{ position.from }} – {{ position.to }}</span></p>
+              {% if position.summary %}<p class="career-summary">{{ position.summary }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="career-role">{{ job.role | escape }}</p>
+          {% if job.summary %}<p class="career-summary">{{ job.summary }}</p>{% endif %}
+        {% endif %}
+      </div>
+    </li>
+  {% endfor %}
+</ol>

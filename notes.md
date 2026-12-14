@@ -151,7 +151,7 @@ extra_js: [notes]
               <span class="note-sep" aria-hidden="true">·</span>
               <span class="note-location">📍 {{ location }}</span>
             {% endif %}
-            {% if source_url != '' %}<a class="note-source" href="{{ source_url }}" target="_blank" rel="noopener">Bluesky source</a>{% endif %}
+            {% if source_url != '' %}<a class="note-source" href="{{ source_url }}" target="_blank" rel="noopener">{% include sketch.html name="bluesky" %} Bluesky source</a>{% endif %}
             <button class="note-copy" type="button" data-copy-note="{{ note_id }}">Copy link</button>
           </header>
           <div class="note-content">{% include inline-images.html html=note_html %}</div>

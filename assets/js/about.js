@@ -47,7 +47,7 @@
       const matches = group.querySelectorAll('[data-place-entry]:not([hidden])').length;
       group.hidden = !matches;
       group.open = query ? !!matches : group.hasAttribute('data-expanded');
-      group.querySelector('summary').textContent = group.dataset.placeGroup + ' · ' + matches;
+      group.querySelector('[data-count]').textContent = matches;
     });
     count.textContent = visible + (visible === 1 ? ' place' : ' places');
     empty.hidden = visible !== 0;

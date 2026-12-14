@@ -16,7 +16,7 @@ layout: none
       })();
     </script>
     <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=2' | relative_url }}"></script>
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=35' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=38' | relative_url }}">
 
     {% assign page_title = page.title | default: site.title %}
     {% if page.url == '/' or page_title == 'Home' %}
@@ -52,6 +52,7 @@ layout: none
     <link rel="apple-touch-icon" sizes="180x180" href="{{ '/apple-touch-icon.png' | relative_url }}">
     <link rel="mask-icon" href="{{ '/safari-pinned-tab.svg' | relative_url }}" color="#0f172a">
 
+    {% if site.mastodon_url %}<link rel="me" href="{{ site.mastodon_url }}">{% endif %}
     <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ '/feed.xml' | relative_url }}">
 
     {% if page.cdn_css %}
@@ -61,7 +62,7 @@ layout: none
     {% endif %}
     {% if page.extra_css %}
       {% for css in page.extra_css %}
-        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=8' | relative_url }}">
+        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=12' | relative_url }}">
       {% endfor %}
     {% endif %}
     <noscript><style>
@@ -101,7 +102,7 @@ layout: none
       {{ content }}
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" id="site-footer">
       <div class="wrap">
         <div class="garden-horizon" aria-hidden="true">
           <svg width="114" height="44" viewBox="0 0 114 44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -110,13 +111,22 @@ layout: none
           </svg>
         </div>
         <div class="footer-inner">
-          <small>© {{ "now" | date: "%Y" }} <a href="{{ '/' | relative_url }}">{{ site.author | default: site.title }}</a></small>
-          <nav aria-label="Feed and social profiles">
-            <a class="footer-feed" href="{{ '/feed.xml' | relative_url }}">{% include sketch.html name="rss" %} RSS</a>
-            {% for l in site.links %}
-              <a href="{{ l.url }}" rel="{{ l.rel | default: 'nofollow' }}">{{ l.label }}</a>
-            {% endfor %}
-          </nav>
+          <div class="footer-signature">
+            <small>© {{ "now" | date: "%Y" }} <a href="{{ '/' | relative_url }}" aria-label="{{ site.author | escape }}">{% include author-lettering.html %}</a></small>
+            <p>To infinity and beyond!</p>
+          </div>
+          <div class="footer-links">
+            <nav aria-label="Feed and social profiles">
+              <a href="{{ '/feed.xml' | relative_url }}" aria-label="RSS" title="RSS">{% include sketch.html name="rss" %}</a>
+              {% for profile in site.links %}
+                {% assign icon = profile.label | downcase %}
+                <a href="{{ profile.url }}" rel="{{ profile.rel | default: 'nofollow' }}" aria-label="{{ profile.label }}" title="{{ profile.label }}">{% include sketch.html name=icon %}</a>
+              {% endfor %}
+              {% if site.bluesky_handle %}
+                <a href="https://bsky.app/profile/{{ site.bluesky_handle }}" rel="me" aria-label="Bluesky" title="Bluesky">{% include sketch.html name="bluesky" %}</a>
+              {% endif %}
+            </nav>
+          </div>
         </div>
       </div>
     </footer>
@@ -201,7 +211,7 @@ layout: none
     {% endif %}
     {% if page.extra_js %}
       {% for js in page.extra_js %}
-        <script src="{{ '/assets/js/' | append: js | append: '.js?v=7' | relative_url }}" defer></script>
+        <script src="{{ '/assets/js/' | append: js | append: '.js?v=8' | relative_url }}" defer></script>
       {% endfor %}
     {% endif %}
     <script data-cfasync="false" src="{{ '/assets/js/main.js?v=4' | relative_url }}" defer></script>

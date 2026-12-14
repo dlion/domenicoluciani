@@ -1,0 +1,13 @@
+# Most starred public repositories owned by dlion, excluding forks, 2026-12-14.
+- name: guessTor
+  language: Go
+  stars: 80
+  summary: An early experiment with Tor onion addresses.
+- name: go-odbye
+  language: Go
+  stars: 67
+  summary: A command-line tool that tracked unfollows on Twitter.
+- name: WhereIsMyPi
+  language: Go
+  stars: 30
+  summary: A small utility I wrote to find my Raspberry Pi on my home network.

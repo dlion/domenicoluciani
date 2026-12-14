@@ -1,30 +1,34 @@
 - org: Deel
-  role: Senior Software Engineer
   from: 2025
   to: present
   url: https://www.deel.com/
-  summary: |-
-    Working in the infra team, a Deel's core team to ensure adoption of best practices, owning the most important services, and delivery new features working with node.js on AWS.
+  roles:
+    - role: Infra Team Lead
+      from: 2026
+      to: present
+      summary: I lead the team responsible for Deel’s core infrastructure.
+    - role: Senior Software Engineer
+      from: 2025
+      to: 2026
+      summary: I built and maintained core services in Node.js on AWS.
 - org: Qonto
   role: Staff Backend Engineer
   from: 2024
   to: 2025
   url: https://qonto.com/
-  summary: |-
-    I focused on driving technical excellence and delivering value to our customers, mentored both juniors and seniors, fostering a culture of collaboration and adherence to best practices.
-    Relied on cutting-edge technologies, with microservices primarily written in Go and hosted on AWS.
+  summary: I built Go microservices on AWS and mentored engineers across the team.
 - org: VMware Tanzu Labs
   role: Senior Agile Software Engineer · Tech Lead
   from: 2021
   to: 2024
   url: https://tanzu.vmware.com/labs
-  summary: Tech lead across multiple engagements; XP (TDD, pairing, CI/CD). Contributed to <a href="https://buildpacks.io/">Buildpacks (Go)</a> as OSS engineer.
+  summary: I led teams practising pair programming, TDD and continuous delivery. I also contributed Go code to <a href="https://buildpacks.io/">Buildpacks</a>.
 - org: Thoughtworks
   role: Senior Software Engineer
   from: 2019
   to: 2021
   url: https://www.thoughtworks.com/
-  summary: Product engineering for EU marketplaces/retailers with Go/Java; Azure; modernization and CD improvements.
+  summary: I helped European retailers and marketplaces modernise Go and Java services and improve continuous delivery on Azure.
 - org: Claranet Italia
   role: Software Engineer
   from: 2017

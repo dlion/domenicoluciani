@@ -14,18 +14,13 @@ author: "Domenico Luciani"
 author_avatar: "/assets/images/profile.png" # used by post layout
 bluesky_handle: "domenicoluciani.com"
 
-# Social links (render anywhere)
+mastodon_url: "https://mastodon.social/@dlion"
 links:
   - label: "GitHub"
     url: "https://github.com/dlion"
     rel: "me"
   - label: "LinkedIn"
     url: "https://linkedin.com/in/dlion"
-  - label: "X"
-    url: "https://x.com/DLion92"
-  - label: "Mastodon"
-    url: "https://mastodon.social/@dlion"
-    rel: "me"
 
 # ——— Navigation ——— (consumed by the header)
 nav:
@@ -103,10 +98,11 @@ hero:
 # ——— About page config ———
 about:
   tagline: |-
-    Software engineer with 10+ years of experience, including eight years practising eXtreme Programming. 🧑🏻‍💻
-    Working remotely from Málaga and learning in public through open source, writing, and experiments. 🌱
-  location: Málaga, ES 🇪🇸
+    I’ve been building software for over a decade. Eight years of Extreme Programming taught me to start with a test and pull up a second chair.
+
+    I write about the systems I work on, the little tools I build for myself, and the places I visit along the way.
+  location: Málaga, Spain
+  hometown: Palermo, Sicily
   github:
     username: dlion
-    show_metrics: true
   avatar_pos: 50% 50% # default object-position for avatar (x y)

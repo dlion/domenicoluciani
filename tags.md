@@ -28,31 +28,9 @@ hide_progress: true
   {% for name in names %}
     {% assign slug = name | slugify %}
     {% assign posts = site.tags[name] | sort: 'date' | reverse %}
-    {% assign years = posts | group_by_exp: 'post', "post.date | date: '%Y'" %}
     <section id="{{ slug }}" class="tag-section" data-tag="{{ slug }}" aria-labelledby="topic-{{ slug }}">
       <h2 id="topic-{{ slug }}">#{{ name | escape }} <small>{{ posts.size }} {% if posts.size == 1 %}entry{% else %}entries{% endif %}</small></h2>
-      {% for year in years %}
-        <div class="topic-year">
-          <h3>{{ year.name }}</h3>
-          <ul class="tag-posts">
-            {% for post in year.items %}
-              <li>
-                <a href="{{ post.url | relative_url }}">
-                  <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b" }}</time>
-                  <span class="topic-title">{{ post.title | escape }}</span>
-                  {% if post.tags contains 'bookmarks' %}
-                    <span class="entry-kind">{% include sketch.html name="bookmarks" %} Bookmarks</span>
-                  {% elsif post.layout == 'page' %}
-                    {% include page-kind.html kind=post.kind %}
-                  {% else %}
-                    <span class="topic-time">{% include reading-time.html body=post.content %}</span>
-                  {% endif %}
-                </a>
-              </li>
-            {% endfor %}
-          </ul>
-        </div>
-      {% endfor %}
+      {% include posts-by-year.html posts=posts %}
     </section>
   {% endfor %}
 </section>

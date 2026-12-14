@@ -469,7 +469,7 @@ class BlueskyNotesSync
 
     lines << "  content: |"
     note.fetch("content").to_s.split("\n", -1).each do |line|
-      lines << "    #{line}"
+      lines << (line.empty? ? "" : "    #{line}")
     end
     lines.join("\n")
   end

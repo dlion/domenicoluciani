@@ -1,3 +1,14 @@
+- id: 'bsky-3n4glyxwyq22m'
+  date: 2026-12-12
+  mood: "🌱"
+  tags:
+    - codex
+    - instagram
+  content: |
+    I could finally find a way to sync my blog's [domenicoluciani.com/photos](https://domenicoluciani.com/photos) directory with my IG account without going crazy.
+
+    Codex + [instaloader.github.io](https://instaloader.github.io/) = 💕
+
 - id: 'bsky-3ms3mdjffek2d'
   date: 2026-08-02
   mood: "🌱"

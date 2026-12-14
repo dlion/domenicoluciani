@@ -134,6 +134,7 @@ end
 locations = YAML.load_file('_data/about_places.yml')
 check(about.css('[data-place-entry]').size == locations.size, 'Missing atlas entries')
 archive = []
+archive_size = 1 + urls.count { |url| url.start_with?('/page/') }
 check(!urls.empty?, 'Empty sitemap')
 urls.each do |path|
   page = doc(path)
@@ -141,6 +142,12 @@ urls.each do |path|
   check(ids.uniq.size == ids.size, "Duplicate IDs in #{path}")
   check(page.css('h1').size == 1, "Heading hierarchy: #{path}")
   if path == '/' || path.start_with?('/page/')
+    number = path == '/' ? 1 : Integer(path.split('/').last)
+    expected_title = number == 1 ? 'Domenico Luciani' : "Tech Garden · #{number} of #{archive_size} — Domenico Luciani"
+    check(page.at_css('title').text == expected_title, "Wrong archive title: #{path}")
+    %w[meta[property="og:title"] meta[name="twitter:title"]].each do |selector|
+      check(page.at_css(selector)['content'] == expected_title, "Wrong social title: #{path}")
+    end
     links = page.css('.post-card-title a').map { |node| node['href'] }
     check(!links.empty?, "Empty page: #{path}")
     page.css('.post-card').each do |card|

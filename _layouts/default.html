@@ -28,6 +28,12 @@ layout: none
     {% else %}
       {% assign full_title = page_title | append: ' · ' | append: site_title %}
     {% endif %}
+    {% if paginator.page > 1 %}
+      {% include archive-count.html %}
+      {% if current_page <= total_pages %}
+        {% capture full_title %}{{ site.hero.title }} · {{ current_page }} of {{ total_pages }} — {{ site_title }}{% endcapture %}
+      {% endif %}
+    {% endif %}
     {% assign page_desc = page.description | default: site.description %}
     {% assign canonical_url = page.canonical_url | default: page.url | absolute_url %}
 

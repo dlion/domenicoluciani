@@ -60,6 +60,7 @@ jobs:
       - name: Build and check the gallery
         run: |
           bundle exec jekyll build --trace
+          bundle exec ruby scripts/prune-archive.rb
           bundle exec ruby scripts/check-previews.rb --site
           bundle exec ruby tests/site.rb
           node tests/search.cjs

@@ -1458,13 +1458,13 @@ main pre { max-width: 100%; overflow-x: auto; }
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 600 1.18rem/1.4 Inter, system-ui, sans-serif;
+  font: 600 clamp(1.5rem, 3.2vw, 1.8rem)/1.25 Inter, system-ui, sans-serif;
   letter-spacing: -.025em;
   margin: 0;
 }
-.home-section-title svg, .garden-sections svg { color: var(--link); flex: none; }
-.home-section-title .sketch { width: 32px; height: 30px; }
-.garden-sections { display: flex; margin-top: 22px; }
+.garden-sections svg { color: var(--link); flex: none; }
+.home-section-title .sketch { width: 1.32em; height: auto; }
+.garden-sections { display: flex; margin-top: 16px; }
 .garden-sections section { flex: 1; min-width: 0; }
 .garden-sections section:first-child:not(:only-child) { padding-right: clamp(20px, 3vw, 34px); }
 .garden-sections section + section {
@@ -1494,7 +1494,7 @@ main pre { max-width: 100%; overflow-x: auto; }
   letter-spacing: -.018em;
   text-decoration: none;
 }
-.garden-entry > span { min-width: 0; line-height: 1.75; }
+.garden-entry > span { min-width: 0; line-height: 1.75; overflow-wrap: anywhere; text-wrap: pretty; }
 .garden-entry strong {
   font-weight: inherit;
   padding-bottom: 5px;

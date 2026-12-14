@@ -85,7 +85,7 @@ hide_progress: true
 {% endif %}
 <section class="post-list" id="entries">
   {% if paginator.page == 1 or paginator == nil %}
-    <h2 class="home-section-title">{% include sketch.html name="journal" %}Latest entries</h2>
+    <h2 class="home-section-title">{% include section-title.html icon="journal" title="Latest entries" %}</h2>
   {% else %}
     <h2 class="visually-hidden">Latest posts</h2>
   {% endif %}

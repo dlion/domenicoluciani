@@ -29,9 +29,7 @@
 {% assign latest = garden_dates | sort | reverse %}
 {% if latest.size > 0 %}
 <aside class="garden-log" aria-labelledby="garden-heading">
-  <h2 id="garden-heading" class="home-section-title"><svg width="28" height="30" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M12 30Q17 21 16 15Q16 10 21 7M15.9 17C15 9 10 7 2 7.5C3.6 14 8 18 15.9 17ZM16.3 14C16 6 22 2 30 2Q28 14 16.3 14ZM15 24Q17 16 28 17Q25 25 15 24Z"/>
-<path d="M5 31Q12 29 21 30M10 12l5 4m5 5 4-2" stroke-width="1.35"/></svg>Garden updates</h2>
+  <h2 id="garden-heading" class="home-section-title">{% include section-title.html icon="seedling" title="Garden updates" %}</h2>
   <div class="garden-sections">
   {% for record in latest limit: 2 %}
     {% assign parts = record | split: '|' %}
@@ -51,7 +49,10 @@
       {% when 'notes' %}
         {% assign anchor = garden_note.id | slugify %}
         {% assign target = section_url | append: '#' | append: anchor %}
-        {% assign caption = garden_note.summary | default: garden_note.content | strip_html | strip | truncate: 64 %}
+        {% assign caption = site.data.note_summaries[garden_note.id] | default: garden_note.summary %}
+        {% if caption == blank or caption == nil %}
+          {% assign caption = garden_note.content | markdownify | strip_html | normalize_whitespace | truncatewords: 10, '…' | truncate: 80, '…' %}
+        {% endif %}
       {% when 'bookmarks' %}
         {% assign target = garden_bookmark.url %}
         {% assign caption = garden_bookmark.title %}
@@ -67,7 +68,7 @@
         <time datetime="{{ parts.first }}">{{ parts.first | date: '%-d %b %Y' }}</time>
       </header>
       {% comment %}Allow Markdown emphasis only. Do not nest links or other markup in the entry link.{% endcomment %}
-      {% assign label = caption | escape %}
+      {% assign label = caption | escape_once %}
       {% if caption contains '**' %}
         {% assign formatted = label | markdownify | strip | remove: '<p>' | remove: '</p>' %}
         {% assign remainder = formatted | remove: '<strong>' | remove: '</strong>' %}

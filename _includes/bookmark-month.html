@@ -1,0 +1,21 @@
+{% assign months = site.tags.bookmarks | sort: 'date' | reverse %}
+{% for month in months %}
+  {% if month.url == page.url %}
+    {% assign older = months[forloop.index] %}
+    {% unless forloop.first %}
+      {% assign previous_index = forloop.index0 | minus: 1 %}
+      {% assign newer = months[previous_index] %}
+    {% endunless %}
+    {% break %}
+  {% endif %}
+{% endfor %}
+{% assign count = content | split: '<li>' | size | minus: 1 %}
+<article class="library month-list">
+  <a class="back-to-shelf" href="{{ '/bookmarks/' | relative_url }}#month-{{ page.date | date: '%Y-%m' }}">{% include sketch.html name="arrow" %} All bookmarks</a>
+  <h1>{% include sketch.html name="bookmarks" %}{{ page.date | date: '%B %Y' }} <small>{{ count }} link{% unless count == 1 %}s{% endunless %}</small></h1>
+  {{ content }}
+  <nav class="month-nav" aria-label="Other bookmark collections">
+    {% if newer %}<a rel="prev" href="{{ newer.url | relative_url }}">{% include sketch.html name="arrow" %}{{ newer.date | date: '%b %Y' }}</a>{% endif %}
+    {% if older %}<a rel="next" href="{{ older.url | relative_url }}">{{ older.date | date: '%b %Y' }}{% include sketch.html name="arrow" %}</a>{% endif %}
+  </nav>
+</article>

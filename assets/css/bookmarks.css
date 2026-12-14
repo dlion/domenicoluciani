@@ -1,0 +1,33 @@
+.library { max-width: 760px; margin-inline: auto; }
+.library [hidden] { display: none; }
+.shelf-tools, .shelf-tools label, .collection h2 a, .month-list h1, .month-nav, .month-nav a, .back-to-shelf {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.shelf-tools { justify-content: space-between; flex-wrap: wrap; margin: 1.25rem 0 1.6rem; }
+.shelf-tools label { color: var(--link); flex: 1 1 16rem; max-width: 26rem; border-bottom: 1px solid var(--border); }
+.shelf-tools label:focus-within { border-color: var(--link); }
+.shelf-tools input { background: transparent; color: var(--text); font: inherit; padding: .5rem 0; min-width: 0; flex: 1; border: 0; outline: none; }
+.shelf-tools p, .library small { margin: 0; font: 400 .86rem/1.5 Inter, system-ui, sans-serif; color: var(--muted); letter-spacing: normal; }
+.shelf summary { cursor: pointer; color: var(--link); font: italic 600 1.6rem/1.5 'Source Serif 4', Georgia, serif; padding: .45rem 0; }
+.shelf summary::marker { font-size: .6em; }
+.shelf + .shelf, .collection + .collection, .month-list li + li { border-top: 1px dashed var(--border); }
+.collection { scroll-margin-top: 5rem; padding: .8rem 0 1rem; }
+.collection h2 { margin: 0; font-size: 1.13rem; }
+.collection h2 a { color: var(--text); text-decoration: none; min-height: 2.5rem; }
+.collection h2 a:is(:hover,:focus-visible), .collection:target h2 a { color: var(--link); }
+.collection h2 .sketch:last-child { margin-left: auto; width: 1.9rem; stroke-width: 3; }
+.library ul { margin: 0; padding: 0; list-style: none; }
+.collection ul { padding-left: 2.1rem; }
+.library:not(.filtering) .collection li:nth-child(n+3) { display: none; }
+.library li a { display: block; color: var(--muted); font: 1.06rem/1.45 'Source Serif 4', Georgia, serif; padding: .24rem 1.5rem .24rem 0; position: relative; text-decoration: none; }
+.library li a::after { position: absolute; right: .2rem; content: '↗'; font: 1rem/1.6 Inter, sans-serif; color: var(--link); }
+.library li a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .2em; color: var(--link); }
+.month-list h1 { font: 600 clamp(1.6rem, 5vw, 2.2rem)/1.3 'Source Serif 4', Georgia, serif; flex-wrap: wrap; }
+.month-list li a { color: var(--text); padding-block: .9rem; font-size: 1.15rem; }
+.month-nav { margin-top: 2rem; }
+.month-nav a, .back-to-shelf { color: var(--link); text-decoration: none; font-size: .94rem; min-height: 44px; }
+.month-nav a[rel=next] { margin-left: auto; }
+.month-nav .sketch, .back-to-shelf .sketch { width: 1.8rem; stroke-width: 3; }
+.month-nav a[rel=prev] svg, .back-to-shelf svg { transform: rotate(180deg); }

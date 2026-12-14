@@ -39,6 +39,20 @@ end
   heading = doc("/#{section}/").at_css('h1.ink-title')
   check(heading && !heading.text.strip.empty? && heading.at_css('.section-lettering[aria-hidden="true"] path'), "Missing illustrated heading: #{section}")
 end
+archive = doc('bookmarks/')
+months = archive.css('.collection')
+paths = JSON.parse(read('bookmarks.json')).map { |m| m.fetch('url') }
+check(!paths.empty? && months.map { |m| m.at_css('h2 a')['href'] } == paths, 'Bookmark archive order')
+months.each_with_index do |month, i|
+  page = doc(paths[i])
+  links = month.css('li a').map { |a| a['href'] }
+  check(!links.empty? && links == page.css('.month-list li a').map { |a| a['href'] }, "Missing links in #{paths[i]}")
+  check(month.at_css('small').text.to_i == links.size && page.at_css('h1 small').text.to_i == links.size, 'Wrong bookmark count')
+  check(page.at_css('.back-to-shelf')['href'] == "/bookmarks/##{month['id']}", 'Missing return link')
+  check(page.at_css('.month-nav [rel=prev]')&.[]('href') == (i.zero? ? nil : paths[i-1]), 'Wrong newer month')
+  check(page.at_css('.month-nav [rel=next]')&.[]('href') == paths[i+1], 'Wrong older month')
+end
+
 previews = File.exist?('_data/previews.json') ? JSON.parse(File.read('_data/previews.json')) : {}
 previews.each do |source, variants|
   variants.each_value do |variant|

@@ -1,10 +1,11 @@
 ---
 layout: default
 ---
+{% if page.tags contains 'bookmarks' %}
+  {% include bookmark-month.html %}
+{% else %}
 {% assign dated_page = false %}
-{% if page.collection == 'posts' %}
-  {% unless page.tags contains 'bookmarks' %}{% assign dated_page = true %}{% endunless %}
-{% endif %}
+{% if page.collection == 'posts' %}{% assign dated_page = true %}{% endif %}
 <article class="page{% if dated_page %} dated-page{% endif %}">
   {% if dated_page %}
     {% include page-heading.html %}
@@ -18,3 +19,4 @@ layout: default
     {{ content }}
   </section>
 </article>
+{% endif %}

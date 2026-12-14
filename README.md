@@ -28,7 +28,10 @@ Repository Layout
 - `assets/` — CSS/JS/images/fonts
   - `assets/css/main.css` — global styles
   - `assets/css/about.css` — styles scoped to the About page (loaded via `extra_css`)
-  - `assets/js/main.js` — anchors, code toolbar, mermaid bootstrap
+  - `assets/js/main.js` — mobile navigation and in-page scrolling
+  - `assets/js/reading.js` — heading links and code toolbar
+  - `assets/js/diagrams.js` — Mermaid rendering and theme changes
+  - `assets/js/tags.js` — topic filtering and history navigation
   - `assets/js/about.js` — Leaflet world map for About page (loaded via `extra_js`)
   - `assets/images/` — site images (covers, posts, profile, badges)
 - `feed.xml` + `assets/rss.xsl` — valid RSS with a human‑friendly browser view

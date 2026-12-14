@@ -5,6 +5,7 @@ permalink: /tags/
 updated: 2025-10-04
 summary: "Browse articles by topic"
 hide_progress: true
+extra_js: [tags]
 ---
 
 <section class="tags-page">

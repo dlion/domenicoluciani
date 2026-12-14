@@ -139,6 +139,14 @@ archive_size = 1 + urls.count { |url| url.start_with?('/page/') }
 check(!urls.empty?, 'Empty sitemap')
 urls.each do |path|
   page = doc(path)
+  {
+    'reading' => '.post-content, .highlighter-rouge',
+    'tags' => '.tags-page',
+    'diagrams' => 'script[src*="mermaid.min.js"]'
+  }.each do |script, selector|
+    loaded = page.css("script[src*='/assets/js/#{script}.js']")
+    check(loaded.size == (page.at_css(selector) ? 1 : 0), "Incorrect #{script} script loading on #{path}")
+  end
   ids = page.css('[id]').map { |node| node['id'] }
   check(ids.uniq.size == ids.size, "Duplicate IDs in #{path}")
   check(page.css('h1').size == 1, "Heading hierarchy: #{path}")

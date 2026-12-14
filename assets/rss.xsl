@@ -34,7 +34,6 @@
           .rss-wrap { max-width: 920px; margin: 28px auto; padding: 0 18px 36px; }
           .rss-header { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom: 10px; }
           .rss-header h1 { margin:0; font-size: 1.8rem; letter-spacing: -0.01em; }
-          .rss-sub { color: var(--muted); text-decoration: none; }
           .rss-note { margin: 6px 0 18px; color: var(--muted); }
           .rss-list { list-style:none; padding:0; margin:18px 0 0; display:grid; gap:14px; }
           .rss-intro { margin: 6px 0 14px; }

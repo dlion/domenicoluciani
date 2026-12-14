@@ -228,3 +228,8 @@ updates.each do |section|
 end
 check(doc('page/2/').css('.garden-log').empty?, 'Updates repeated in archive')
 puts "#{urls.size} URLs, #{articles.size} articles, #{notes.size} notes, RSS, garden and draft checks passed"
+
+preview_links = doc('/rss/').css('.feed-list a').map { |link| link['href'] }
+check(preview_links == feed.xpath('//item/link').map { |node| URI(node.text).path }, 'RSS preview differs from feed')
+stylesheet = Nokogiri::XSLT(read('assets/rss.xsl'))
+check(stylesheet.transform(Nokogiri::XML(read('feed.xml'))).xpath('//li').size == preview_links.size, 'Invalid RSS stylesheet')

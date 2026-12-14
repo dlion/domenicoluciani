@@ -129,7 +129,7 @@ layout: none
           </div>
           <div class="footer-links">
             <nav aria-label="Feed and social profiles">
-              <a href="{{ '/feed.xml' | relative_url }}" aria-label="RSS" title="RSS">{% include sketch.html name="rss" %}</a>
+              <a href="{{ '/rss/' | relative_url }}" aria-label="RSS" title="RSS">{% include sketch.html name="rss" %}</a>
               {% for profile in site.links %}
                 {% assign icon = profile.label | downcase %}
                 <a href="{{ profile.url }}" rel="{{ profile.rel | default: 'nofollow' }}" aria-label="{{ profile.label }}" title="{{ profile.label }}">{% include sketch.html name=icon %}</a>

@@ -1,0 +1,25 @@
+---
+layout: default
+title: RSS
+description: Follow Tech Garden in your feed reader.
+permalink: /rss/
+extra_css: [rss]
+hide_progress: true
+---
+{% assign feed_url = '/feed.xml' | absolute_url %}
+<section class="feed-sheet">
+  <h1 class="ink-title">{% include section-title.html icon="rss" title="Follow by RSS" %}</h1>
+  <p>Get new writing and monthly bookmarks in your feed reader. Paste this address to subscribe.</p>
+  <div class="feed-address">
+    <a href="{{ '/feed.xml' | relative_url }}">{{ feed_url }}</a>
+    <button hidden type="button" data-copy-feed="{{ feed_url }}">Copy address</button>
+  </div>
+  <p class="feed-readers">Open in <a href="https://feedly.com/i/subscription/feed/{{ feed_url }}">Feedly</a>, <a href="https://www.inoreader.com/feed/{{ feed_url }}">Inoreader</a> or <a href="https://www.newsblur.com/?url={{ feed_url | url_encode }}">NewsBlur</a>.</p>
+  <h2 class="home-section-title">{% include section-title.html icon="journal" title="In the feed" %}</h2>
+  {% assign entries = site.posts | where_exp: 'p', 'p.draft != true' %}
+  <ol class="feed-list">
+    {% for entry in entries limit: 30 %}
+    <li><a href="{{ entry.url | relative_url }}"><time datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: '%d %b %Y' }}</time><span>{{ entry.title | escape }}</span>{% include sketch.html name="arrow" %}</a></li>
+    {% endfor %}
+  </ol>
+</section>

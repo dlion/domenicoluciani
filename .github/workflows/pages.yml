@@ -23,7 +23,7 @@ jobs:
       JEKYLL_ENV: production
       MAGICK_THREAD_LIMIT: '2'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ruby/setup-ruby@v1
@@ -45,7 +45,7 @@ jobs:
             chmod +x "$RUNNER_TEMP/im/magick"
             echo "$RUNNER_TEMP/im" >> "$GITHUB_PATH"
           fi
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             assets/previews
@@ -68,7 +68,7 @@ jobs:
         run: |
           test -s _site/.well-known/webfinger
           tar --dereference --hard-dereference -C _site -cf "$RUNNER_TEMP/artifact.tar" --exclude=.git --exclude=.github .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: github-pages
           path: ${{ runner.temp }}/artifact.tar
@@ -85,5 +85,5 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: publish

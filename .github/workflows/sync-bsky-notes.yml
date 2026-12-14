@@ -29,7 +29,7 @@ jobs:
       SYNC_DATE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.sync_date || '' }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.GH_PAGES_TOKEN || github.token }}
 

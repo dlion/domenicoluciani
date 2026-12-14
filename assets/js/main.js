@@ -63,7 +63,7 @@
 
   document.addEventListener('click', function (e) {
     const a = e.target.closest('a[href^="#"]');
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (!a || a.closest('.article-map') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
     const id = a.getAttribute('href').slice(1);
     const target = document.getElementById(id);
     if (target) {
@@ -80,7 +80,8 @@
           }, 1200);
         });
       }
-      const y = target.getBoundingClientRect().top + window.scrollY - 70;
+      const offset = parseFloat(getComputedStyle(target).scrollMarginTop) || 70;
+      const y = target.getBoundingClientRect().top + window.scrollY - offset;
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
       if (a.classList.contains('skip-link') && typeof target.focus === 'function') {

@@ -42,7 +42,8 @@ layout: default
         </time>
       {% endif %}
       <span class="dot">•</span>
-      <span class="reading-time">{% include reading-time.html body=content %}</span>
+      {% capture duration %}{% include reading-time.html body=content %}{% endcapture %}
+      <span class="reading-time">{{ duration }}</span>
       {% assign tags_sorted = page.tags | sort_natural %}
       {% for t in tags_sorted %}
         {% assign slug = t | slugify %}
@@ -93,6 +94,7 @@ layout: default
   </header>
 
   <div class="post-content e-content" itemprop="articleBody">
+    {% include article-map.html %}
     {% include inline-images.html html=content %}
   </div>
 

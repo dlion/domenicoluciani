@@ -16,7 +16,7 @@ layout: none
       })();
     </script>
     <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=3' | relative_url }}"></script>
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=41' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=43' | relative_url }}">
 
     {% assign page_title = page.title | default: site.title %}
     {% if page.url == '/' or page_title == 'Home' %}
@@ -220,6 +220,6 @@ layout: none
         <script src="{{ '/assets/js/' | append: js | append: '.js?v=8' | relative_url }}" defer></script>
       {% endfor %}
     {% endif %}
-    <script data-cfasync="false" src="{{ '/assets/js/main.js?v=4' | relative_url }}" defer></script>
+    <script data-cfasync="false" src="{{ '/assets/js/main.js?v=5' | relative_url }}" defer></script>
   </body>
 </html>

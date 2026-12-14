@@ -1498,3 +1498,70 @@ h1.ink-title {
 .hero-title .sketch { color: #a4dfff; }
 .page-header .page-desc { font: 400 1rem/1.6 Inter, system-ui, sans-serif; }
 .page:has(.ink-title) > .page-content { font-family: Inter, system-ui, sans-serif; font-size: 1rem; letter-spacing: normal; }
+
+/* Let the sticky header follow the whole article, not just the first viewport. */
+body:has(.article-map) { height: auto; min-height: 100%; }
+.article-map {
+  scroll-margin-top: 56px;
+  position: relative;
+  z-index: 8;
+  background: var(--bg);
+  font: 500 .9rem/1.45 Inter, system-ui, sans-serif;
+  letter-spacing: normal;
+}
+.article-map.tracking { position: sticky; top: 56px; }
+.article-map details { max-width: 40rem; margin-inline: auto; position: relative; }
+.article-map summary {
+  display: flex; align-items: center; gap: .55rem;
+  cursor: pointer; min-height: 54px; position: relative;
+}
+.article-map summary::-webkit-details-marker { display: none; }
+.map-label {
+  display: flex; align-items: center; gap: .45rem; flex: none;
+  color: var(--link); font-size: 1.55rem;
+}
+.article-map .sketch { width: 2.25rem; height: auto; stroke-width: 3; }
+.article-map summary::before {
+  content: ""; position: absolute; inset: auto 0 0; height: 4px;
+  background: linear-gradient(to right, var(--entry-accent, #0f766e) calc(100% * var(--chapter-position, 0)), var(--border) 0);
+  clip-path: polygon(0 42%, 32% 5%, 77% 24%, 100% 10%, 100% 58%, 65% 85%, 28% 74%, 0 100%);
+}
+.article-map summary:is(:hover,:focus-visible) .map-label,
+.article-map [open] .map-label { color: var(--text); }
+.map-current { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.map-current:not(:empty)::before { content: '· '; color: var(--muted); }
+.map-count { margin-left: auto; color: var(--entry-accent, #0f766e); white-space: nowrap; font-size: .92rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.article-map summary::after {
+  content: ""; flex: none; width: .65rem; height: .65rem; margin: 0 .3rem .2rem .25rem;
+  border: solid var(--link); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.article-map [open] summary::after { transform: rotate(225deg); margin-bottom: -.2rem; }
+.article-map ol {
+  margin: 0; padding: .6rem 0; list-style: none; counter-reset: chapter;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.article-map.tracking ol {
+  position: absolute; inset: 100% 0 auto; max-height: min(58vh, 30rem);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.article-map li { counter-increment: chapter; }
+.article-map a {
+  display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline;
+  padding: .55rem .25rem; color: var(--text); text-decoration: none;
+}
+.article-map a::before {
+  content: counter(chapter, decimal-leading-zero);
+  color: var(--muted); font: italic 1rem 'Source Serif 4', Georgia, serif;
+}
+.article-map a:is(:hover,:focus-visible,[aria-current]), .article-map a[aria-current]::before { color: var(--link); }
+.article-map a[aria-current] { text-decoration: underline; text-underline-offset: .25em; }
+.article-map a:focus-visible { outline-offset: -2px; }
+.article-map ~ [id] { scroll-margin-top: 118px; }
+@media (max-width: 540px) {
+  .article-map summary { gap: .4rem; }
+  .map-label { font-size: 1.22rem; gap: .25rem; }
+  .article-map .sketch { width: 1.75rem; }
+  .map-count { font-size: .8rem; }
+  .map-current:not(:empty)::before { content: none; }
+  .article-map a { min-height: 44px; }
+}

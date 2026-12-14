@@ -1,0 +1,23 @@
+{% assign chapters = content | split: '<h2 id="' | shift %}
+{% assign minutes = duration | plus: 0 %}
+{% if chapters.size > 0 and page.toc != false %}
+  {% if page.toc == true or chapters.size >= 5 and minutes >= 8 %}
+    <nav class="article-map" aria-label="On this page">
+      <details>
+        <summary>
+          <span class="map-label">{% include section-title.html icon="atlas" title="Contents" %}</span>
+          <span class="map-current"></span>
+          <span class="map-count">{{ chapters.size }} sections</span>
+        </summary>
+        <ol>
+          {% for chapter in chapters %}
+            {% assign anchor = chapter | split: '"' | first %}
+            {% assign heading = chapter | split: '</h2>' | first | prepend: '<h2 id="' | strip_html | strip %}
+            <li><a href="#{{ anchor }}">{{ heading }}</a></li>
+          {% endfor %}
+        </ol>
+      </details>
+    </nav>
+    <script defer src="{{ '/assets/js/article-map.js?v=2' | relative_url }}"></script>
+  {% endif %}
+{% endif %}

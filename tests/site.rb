@@ -29,12 +29,22 @@ urls = Nokogiri::XML(read('sitemap.xml')) { |cfg| cfg.strict }.remove_namespaces
 articles = JSON.parse(read('posts.json')).map { |post| post['url'] }
 articles.each do |path|
   article = doc(path)
+  guide = article.at_css('.article-map')
+  if guide
+    check(guide.at_css('.map-label .section-lettering'), "Missing Contents lettering: #{path}")
+    targets = article.css('.post-content > h2').map { |h| "##{h['id']}" }
+    links = guide.css('ol a')
+    check(!targets.empty? && links.map { |a| a['href'] } == targets && targets.uniq == targets, "Wrong section targets: #{path}")
+    check(links.none? { |a| a.text.strip.empty? }, "Empty section link: #{path}")
+  end
   if article.at_css('.dated-page')
     check(article.at_css('.entry-byline svg path') && article.at_css('.entry-byline time[datetime]'), "Missing page category or date: #{path}")
     check(!article.at_css('.page-desc'), "Duplicate introduction: #{path}")
   end
   check(article.at_css('.article-heading h1, .entry-heading h1') && article.at_css('.post-content'), "Missing article layout: #{path}")
 end
+check(doc('/2024/05/07/create-dns-resolver.html').at_css('.article-map'), 'Missing guide for DNS tutorial')
+check(!doc('/2025/11/14/the-physics-of-software-development.html').at_css('.article-map'), 'Unexpected guide on short post')
 %w[about photos notes now tags search bookmarks someday stats].each do |section|
   heading = doc("/#{section}/").at_css('h1.ink-title')
   check(heading && !heading.text.strip.empty? && heading.at_css('.section-lettering[aria-hidden="true"] path'), "Missing illustrated heading: #{section}")

@@ -65,7 +65,7 @@ defaults:
       lang: en
       categories: []
       tags: []
-      toc: false
+      toc: auto # true to force, false to hide
 
 # ——— Build ———
 exclude:

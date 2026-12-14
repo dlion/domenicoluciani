@@ -1,56 +1,60 @@
-{% assign filtered_posts = '' | split: '' %}
-{% for candidate in site.posts %}
-  {% if candidate.layout == "post" %}
-    {% unless candidate.tags contains "bookmarks" %}
-      {% assign filtered_posts = filtered_posts | push: candidate %}
+{% assign eligible = '' | split: '' %}
+{% for item in site.posts %}
+  {% if item.layout == 'post' and item.url != page.url %}
+    {% unless item.tags contains 'bookmarks' %}
+      {% assign eligible = eligible | push: item %}
     {% endunless %}
   {% endif %}
 {% endfor %}
 {% assign nav_posts = '' | split: '' %}
-{% assign prev_candidate = nil %}
-{% assign next_candidate = nil %}
-{% assign found_current = false %}
-
-{% for candidate in filtered_posts %}
-  {% if found_current and next_candidate == nil %}
-    {% assign next_candidate = candidate %}
+{% assign reading_topic = nil %}
+{% for group in site.data.reading_paths %}
+  {% assign path_slugs = group[1] %}
+  {% if path_slugs contains page.slug %}
+    {% if nav_posts.size == 0 %}{% assign reading_topic = group[0] %}{% else %}{% assign reading_topic = nil %}{% endif %}
+    {% for slug in path_slugs %}
+      {% assign match = eligible | where: "slug", slug | first %}
+      {% if match %}
+        {% assign nav_posts = nav_posts | push: match | uniq %}
+      {% endif %}
+      {% if nav_posts.size == 2 %}{% break %}{% endif %}
+    {% endfor %}
   {% endif %}
-  {% if candidate.url == page.url %}
-    {% assign found_current = true %}
-  {% endif %}
-  {% unless found_current %}
-    {% assign prev_candidate = candidate %}
-  {% endunless %}
+  {% if nav_posts.size == 2 %}{% break %}{% endif %}
 {% endfor %}
 
-{% if prev_candidate %}
-  {% assign nav_posts = nav_posts | push: prev_candidate %}
-{% endif %}
-{% if next_candidate %}
-  {% assign nav_posts = nav_posts | push: next_candidate %}
-{% endif %}
-
-{% assign nav_posts = nav_posts | uniq %}
-{% assign nav_count = nav_posts | size %}
-{% if nav_count < 2 %}
-  {% for candidate in filtered_posts %}
-    {% if candidate.url != page.url %}
-      {% unless nav_posts contains candidate %}
-        {% assign nav_posts = nav_posts | push: candidate %}
-      {% endunless %}
-    {% endif %}
-    {% if nav_posts.size >= 2 %}
-      {% break %}
-    {% endif %}
+{% comment %}New articles can rely on their tags until a reading path is added.{% endcomment %}
+{% if nav_posts.size < 2 %}
+  {% for candidate in eligible %}
+    {% for tag in page.tags %}
+      {% if tag != 'highlights' and candidate.tags contains tag %}
+        {% assign nav_posts = nav_posts | push: candidate | uniq %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+    {% if nav_posts.size == 2 %}{% break %}{% endif %}
   {% endfor %}
 {% endif %}
-
-{% assign nav_count = nav_posts | size %}
-{% assign nav_posts = nav_posts | sort: 'date' | reverse %}
-
-{% if nav_count > 0 %}
+{% if nav_posts.size < 2 %}
+  {% assign nav_posts = nav_posts | concat: eligible | uniq | slice: 0, 2 %}
+{% endif %}
+{% if nav_posts.size > 0 %}
 <section class="related-reading" aria-labelledby="related-heading">
-  <h2 id="related-heading">{% include sketch.html name="article" %} Keep exploring</h2>
+  <div class="reading-heading">
+    <h2 id="related-heading">{% include section-title.html icon="compass" title="Keep exploring" %}</h2>
+    {% if reading_topic and path_slugs contains nav_posts.last.slug and path_slugs contains nav_posts.first.slug %}
+      {% assign topic = reading_topic | downcase %}
+      {% case reading_topic %}
+        {% when 'Go challenges' %}{% assign note = 'More Go challenges' %}
+        {% when 'Go design', 'NUCLEO', 'Hacktoberfest' %}{% assign note = reading_topic | prepend: 'More on ' %}
+        {% else %}{% assign note = topic | prepend: 'More on ' %}
+      {% endcase %}
+      <p class="reading-note">
+        {% include section-title.html title=note %}
+        <svg aria-hidden="true" width="38" height="28" viewBox="0 0 38 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4Q31 1 29 24M22 18L29 25L35 16"/></svg>
+      </p>
+    {% endif %}
+  </div>
   {% for candidate in nav_posts %}
     {% include related-posts_card.html post=candidate %}
   {% endfor %}

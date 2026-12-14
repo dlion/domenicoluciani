@@ -1,4 +1,4 @@
-{% include sketch.html name=include.icon %}
+{% if include.icon %}{% include sketch.html name=include.icon %}{% endif %}
 {%- assign letters = include.title | split: '' -%}
 {%- assign advance = 0 -%}
 {%- assign drawable = true -%}

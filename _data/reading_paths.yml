@@ -1,0 +1,78 @@
+# Use post slugs without dates. Earlier groups and entries have priority.
+Go challenges:
+  - creating-an-application-layer-load-balancer
+  - create-dns-resolver
+  - creating-a-word-count-clone-with-golang
+Go design:
+  - how-to-use-generics-to-avoid-duplications-and-make-your-code-better
+  - writing-modular-software-using-go-plugins
+  - creating-a-word-count-clone-with-golang
+Working together:
+  - you-are-doing-your-team-retrospective-wrong
+  - misleading-pair-programming
+  - the-physics-of-software-development
+  - hack-week-2019
+Cloud applications:
+  - 15-factor-app
+  - buildpacks-3-months-later
+  - how-i-passed-my-aws-certified-developer-exam
+Reliability:
+  - distributed-tracing
+  - incident-management-101
+  - 15-factor-app
+  - toxiproxy-node
+Testing services:
+  - consumer-driven-contracts
+  - how-to-mock-with-jest-typescript
+  - toxiproxy-node
+Changing systems:
+  - expand-contract
+  - consumer-driven-contracts
+  - your-codebase-is-your-garden
+  - stop-the-data-mess-with-the-data-mesh
+Knowledge management:
+  - why-did-i-switch-from-notion-to-obsidian
+  - how-to-sync-your-obsidian-vault-on-android
+  - manage-your-learning-process-with-toby
+  - how-to-change-theme-workflowy
+Online presence:
+  - how-to-create-mastodon-alias
+  - inner-space
+  - github-profile-stats
+  - https-on-github-pages
+Hacktoberfest:
+  - hacktoberfest2020
+  - hacktoberfest-19
+  - hacktoberfest-18
+  - hacktoberfest-swag
+Secure communication:
+  - safeguarding-software-security-design-principles
+  - https-on-github-pages
+  - keybase-crypto-made-simple
+  - ostega-opencv-steganography
+Security lessons:
+  - safeguarding-software-security-design-principles
+  - the-exploit-that-exploits-you
+  - unlimited-kiko-coupon
+  - go-ofile
+Small utilities:
+  - cliliad
+  - save-5-minutes-web-scraping-with-rust
+  - go-odbye
+  - stairway2vim
+Messaging tools:
+  - smagenbot
+  - opus2audio
+  - glip
+NUCLEO:
+  - hello-world-nucleo
+  - nucleo-ultrasonic-sensor
+  - ble-observer
+Physical computing:
+  - how-to-interface-a-nunchuck-with-raspberry-pi
+  - move-cursor-pointer-with-joystick
+  - 2-leds-blink
+Exam project:
+  - exam-project-prelude
+  - exam-project-0
+  - exam-project-1

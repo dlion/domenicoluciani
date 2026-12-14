@@ -1339,10 +1339,24 @@ html[data-theme="dark"] .bright-cover img { filter: brightness(.86); }
   gap: 1.4rem clamp(1.5rem, 4vw, 2.5rem);
   margin: 3rem 0;
 }
+.reading-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+}
+.reading-note {
+  display: flex; align-items: center; gap: .45rem;
+  color: var(--entry-accent, #0f766e);
+  font-size: 1.2rem; margin: 0 0 0 auto;
+  transform: rotate(-2deg);
+}
+.reading-note svg:last-child { flex: none; transform: translateY(.6rem); }
 .related-reading h2 {
   scroll-margin-top: 6rem;
-  font: 600 1.25rem/1.4 Inter, system-ui, sans-serif;
-  grid-column: 1 / -1;
+  font: 600 clamp(1.7rem, 4vw, 2rem)/1.25 Inter, system-ui, sans-serif;
   display: flex;
   align-items: center;
   gap: .5em;
@@ -1351,7 +1365,7 @@ html[data-theme="dark"] .bright-cover img { filter: brightness(.86); }
 }
 .related-reading h3 {
   margin: 0;
-  font: 600 clamp(1.22rem, 2.45vw, 1.48rem)/1.22 Inter, system-ui, sans-serif;
+  font: 600 clamp(1.3rem, 2.6vw, 1.55rem)/1.2 'Source Serif 4', Georgia, serif;
   letter-spacing: -.028em;
 }
 .related-reading a { display: block; color: var(--text); text-decoration: none; }
@@ -1369,13 +1383,15 @@ html[data-theme="dark"] .bright-cover img { filter: brightness(.86); }
   margin-bottom: 1rem;
   overflow: hidden;
 }
+.related-reading article:first-of-type .reading-cover { rotate: -.65deg; }
+.related-reading article:last-of-type .reading-cover { rotate: .55deg; }
 .reading-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .reading-title { display: flex; align-items: baseline; gap: .75rem; justify-content: space-between; text-wrap: balance; }
 .reading-title > span { overflow-wrap: anywhere; }
-.reading-title svg { width: 1em; align-self: flex-start; margin-top: .3em; flex: none; color: var(--link); }
+.reading-title svg { width: 1.2em; align-self: flex-start; margin-top: .3em; flex: none; color: var(--link); }
 .related-reading a:is(:hover, :focus-visible) { color: var(--link); }
 .related-reading a:focus-visible { outline: 2px solid var(--link); outline-offset: 5px; }
-.related-reading .post-meta { margin: .55rem 0; }
+.related-reading .post-meta { margin: .45rem 0 0; font: italic 1rem/1.4 'Source Serif 4', Georgia, serif; }
 @media (prefers-reduced-motion: no-preference) {
   .reading-cover img, .reading-title svg { transition: transform .25s ease; }
   .related-reading a:is(:hover, :focus-visible) img { transform: scale(1.035); }

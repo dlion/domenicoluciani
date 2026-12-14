@@ -27,8 +27,21 @@ end
 
 urls = Nokogiri::XML(read('sitemap.xml')) { |cfg| cfg.strict }.remove_namespaces!.xpath('//loc').map { |loc| URI(loc.text).path }
 articles = JSON.parse(read('posts.json')).map { |post| post['url'] }
+reading_paths = YAML.safe_load_file('_data/reading_paths.yml').values
+post_urls = articles.select { |url| doc(url).at_css('.article-heading') }
+slugs = post_urls.map { |url| File.basename(url, '.html') }
+unknown = reading_paths.flatten.uniq - slugs
+check(unknown.empty?, "Unknown reading path slugs: #{unknown.join(', ')}")
 articles.each do |path|
   article = doc(path)
+  if post_urls.include?(path)
+    suggestions = article.css('.related-reading a').map { |a| a['href'] }
+    check(suggestions.uniq.size == 2 && suggestions.size == 2 && (suggestions - (post_urls - [path])).empty?, "Invalid suggestions: #{path}")
+    slug = File.basename(path, '.html')
+    expected = reading_paths.select { |group| group.include?(slug) }.flatten.uniq - [slug]
+    actual = suggestions.map { |url| File.basename(url, '.html') }
+    check(actual.take(expected.size) == expected.take(2), "Wrong reading path: #{path}")
+  end
   guide = article.at_css('.article-map')
   if guide
     check(guide.at_css('.map-label .section-lettering'), "Missing Contents lettering: #{path}")

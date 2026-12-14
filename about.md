@@ -20,7 +20,7 @@ hide_progress: true
 
 <section class="about-hero" id="introduction">
   {% assign avatar_pos = site.about.avatar_pos | default: '50% 50%' %}
-  <img class="about-avatar" src="{{ site.author_avatar | relative_url }}" alt="{{ site.author }}" width="72" height="72" style="object-position: {{ avatar_pos }};">
+  <img class="about-avatar" src="{{ site.data.previews[site.author_avatar]['160'].src | default: site.author_avatar | relative_url }}" alt="{{ site.author }}" width="72" height="72" style="object-position: {{ avatar_pos }};">
   <div class="about-intro">
     <h2 class="about-name">{% if site.author == "Domenico Luciani" %}<span class="visually-hidden">{{ site.author }}</span>{% include author-lettering.html %}{% else %}{{ site.author }}{% endif %}</h2>
     {% if site.about.tagline %}
@@ -42,7 +42,7 @@ hide_progress: true
           {% capture alt %}Travel photo {{ forloop.index }}{% endcapture %}
         {% endif %}
         {% assign pos = p.pos | default: '' %}
-        <img src="{{ src | relative_url }}" alt="{{ alt }}" loading="lazy" decoding="async"{% if pos %} style="object-position: {{ pos }};"{% endif %}>
+        <img src="{{ site.data.previews[src]['720'].src | default: src | relative_url }}" alt="{{ alt }}" loading="lazy" decoding="async"{% if pos %} style="object-position: {{ pos }};"{% endif %}>
       {% endfor %}
     </div>
   {% endif %}

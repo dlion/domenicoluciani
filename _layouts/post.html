@@ -27,7 +27,7 @@ layout: default
       {% if avatar contains '://' %}
         {% assign avatar_url = avatar %}
       {% else %}
-        {% assign avatar_url = avatar | relative_url %}
+        {% assign avatar_url = site.data.previews[avatar]['160'].src | default: avatar | relative_url %}
       {% endif %}
       <img class="author-avatar" src="{{ avatar_url }}" alt="{{ site.author }}" width="28" height="28" />
       <span class="author-name">{{ site.author }}</span>
@@ -76,10 +76,10 @@ layout: default
       {% endif %}
 
       <figure class="post-hero">
-        <img src="{{ hero_url }}"
+        <img {% include cover-source.html path=hero url=hero_url height=840 %}
              {% if supports_w %}srcset="{{ hero_srcset | strip }}" sizes="{{ sizes_attr }}"{% endif %}
              alt="{{ page.image_alt | default: page.title }}"
-             loading="eager" fetchpriority="high" decoding="async" width="1600" height="840">
+             loading="eager" fetchpriority="high" decoding="async">
         {% if page.image_caption %}
           <figcaption>{{ page.image_caption }}</figcaption>
         {% endif %}
@@ -88,7 +88,7 @@ layout: default
   </header>
 
   <div class="post-content e-content" itemprop="articleBody">
-    {{ content }}
+    {% include inline-images.html html=content %}
   </div>
 
   <footer class="post-footer">

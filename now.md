@@ -29,7 +29,8 @@ extra_css: [timeline, now]
         <h3>{{ display_date | strip }}</h3>
       </div>
       {% capture heading_prefix %} id="now-{{ entry.date | date: "%Y%m%d" }}-{% endcapture %}
-      {{ entry.body | markdownify | replace: ' id="', heading_prefix }}
+      {% assign body_html = entry.body | markdownify | replace: ' id="', heading_prefix %}
+      {% include inline-images.html html=body_html %}
     </div>
   </li>
   {% endfor %}

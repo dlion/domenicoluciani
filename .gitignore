@@ -6,3 +6,7 @@ _site
 .editorconfig
 .obsidian/
 vendor/
+
+# Rebuilt by the Pages workflow or local preview generator
+/assets/previews/
+/_data/previews.json

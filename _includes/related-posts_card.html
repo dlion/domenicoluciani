@@ -4,7 +4,7 @@
   <h3>
     <a href="{{ entry.url | relative_url }}">
       {% if cover %}
-        {% unless cover contains '://' %}{% assign cover = cover | relative_url %}{% endunless %}
+        {% unless cover contains '://' %}{% assign cover = site.data.previews[cover]['800'].src | default: cover | relative_url %}{% endunless %}
         <span class="reading-cover"><img src="{{ cover | escape }}" alt="" loading="lazy" decoding="async"></span>
       {% endif %}
       <span class="reading-title">{{ entry.title }}

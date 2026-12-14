@@ -39,6 +39,31 @@ end
   heading = doc("/#{section}/").at_css('h1.ink-title')
   check(heading && !heading.text.strip.empty? && heading.at_css('.section-lettering[aria-hidden="true"] path'), "Missing illustrated heading: #{section}")
 end
+previews = File.exist?('_data/previews.json') ? JSON.parse(File.read('_data/previews.json')) : {}
+previews.each do |source, variants|
+  variants.each_value do |variant|
+    check(File.size?("_site#{variant.fetch('src')}"), "Missing preview for #{source}")
+  end
+end
+cards = doc('/photos/').css('.photo-card')
+check(!cards.empty?, 'Empty photo gallery')
+cards.each_with_index do |card, index|
+  full = card['data-photo-src']
+  img = card.at_css('.photo-img')
+  check(img['loading'] == (index < 2 ? 'eager' : 'lazy'), "Photo loading order: #{full}")
+  next unless full.start_with?('/assets/')
+  check(File.size?("_site#{full}"), "Missing full image: #{full}")
+  variants = previews[full]
+  unless variants
+    check(img['src'] == full, "Missing fallback: #{full}")
+    next
+  end
+  check(img['src'] != full && img['src'] == variants.dig('480', 'src'), "Full image in grid: #{full}")
+  check(img['srcset'].include?(variants.dig('900', 'src')) && img['sizes'], "Missing responsive version: #{full}")
+end
+doc('/now/').css('.timeline-body img').each do |image|
+  check(image['loading'] == 'lazy', 'Eager timeline image')
+end
 about = doc('/about/')
 %w[experience places-ive-been open-source].each do |id|
   check(about.at_css("##{id} .section-lettering"), "Missing illustrated About section: #{id}")

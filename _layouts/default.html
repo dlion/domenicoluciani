@@ -10,7 +10,7 @@ layout: none
     <meta name="theme-color" content="#ffffff">
     <script data-cfasync="false" src="{{ '/assets/js/theme.js' | relative_url }}"></script>
 
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=28' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=29' | relative_url }}">
 
     {% assign page_title = page.title | default: site.title %}
     {% if page.url == '/' or page_title == 'Home' %}
@@ -57,7 +57,7 @@ layout: none
     {% endif %}
     {% if page.extra_css %}
       {% for css in page.extra_css %}
-        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=6' | relative_url }}">
+        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=7' | relative_url }}">
       {% endfor %}
     {% endif %}
     <noscript><style>

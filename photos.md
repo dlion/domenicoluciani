@@ -37,6 +37,7 @@ extra_js: [photos]
       {% endif %}
     {% endfor %}
     {% assign photo_years = photo_years | uniq | sort | reverse %}
+    {% assign tag_groups = all_photo_tags | group_by_exp: 'tag', 'tag' %}
     {% assign all_photo_tags = all_photo_tags | uniq | sort_natural %}
     {% assign all_note_tags = '' | split: '' %}
     {% for note in site.data.notes %}
@@ -78,43 +79,40 @@ extra_js: [photos]
 
 
     <div class="photo-grid" id="photoGrid">
-      {% for photo in sorted_photos %}
-        {% assign src = photo.src | default: photo.image | default: photo %}
-        {% assign web_src = src %}
-        {% if src contains '.heic' %}{% assign web_src = src | replace: '.heic', '.webp' %}{% endif %}
-        {% assign location = photo.location | default: photo.place | default: '' %}
-        {% assign taken = photo.date %}
-        {% assign photo_year = taken | date: "%Y" %}
-        {% assign tags = photo.tags | default: '' %}
-        {% assign tags_attr = '' %}
-        {% if tags and tags.size > 0 %}
-          {% assign tags_attr = tags | join: ',' | downcase %}
-        {% endif %}
-        {% assign photo_file = src | split: '/' | last | split: '.' | first %}
-        {% assign photo_id = 'photo-' | append: photo_file | slugify %}
-        {% assign note_trail_tag = '' %}
-        {% for tag in tags %}
-          {% if note_trail_tag == '' and all_note_tags contains tag %}{% assign note_trail_tag = tag %}{% endif %}
-        {% endfor %}
+      {%- for photo in sorted_photos %}
+        {%- assign src = photo.src | default: photo.image | default: photo %}
+        {%- assign web_src = src %}
+        {%- if src contains '.heic' %}{%- assign web_src = src | replace: '.heic', '.webp' %}{%- endif %}
+        {%- assign location = photo.location | default: photo.place | default: '' %}
+        {%- assign taken = photo.date %}
+        {%- assign photo_year = taken | date: "%Y" %}
+        {%- assign tags = photo.tags | default: '' %}
+        {%- assign tags_attr = '' %}
+        {%- if tags and tags.size > 0 %}
+          {%- assign tags_attr = tags | join: ',' | downcase %}
+        {%- endif %}
+        {%- assign photo_file = src | split: '/' | last | split: '.' | first %}
+        {%- assign photo_id = 'photo-' | append: photo_file | slugify %}
+        {%- assign note_trail_tag = '' %}
+        {%- for tag in tags %}
+          {%- if note_trail_tag == '' and all_note_tags contains tag %}{%- assign note_trail_tag = tag %}{%- endif %}
+        {%- endfor %}
 
-        {% assign related_min = 999999 %}
-        {% assign related_tag = '' %}
-        {% if tags and tags.size > 0 %}
-          {% for tag in tags %}
-            {% assign tag_down = tag | downcase %}
-            {% unless tag_down == 'travels' or tag_down == 'travel' or tag_down == 'spain' or tag_down == 'italy' %}
-              {% assign tag_count = 0 %}
-              {% for other in sorted_photos %}
-                {% if other.tags contains tag %}{% assign tag_count = tag_count | plus: 1 %}{% endif %}
-              {% endfor %}
-              {% assign related_count = tag_count | minus: 1 %}
-              {% if related_count > 0 and related_count < related_min %}
-                {% assign related_min = related_count %}
-                {% assign related_tag = tag %}
-              {% endif %}
-            {% endunless %}
-          {% endfor %}
-        {% endif %}
+        {%- assign related_min = 999999 %}
+        {%- assign related_tag = '' %}
+        {%- if tags and tags.size > 0 %}
+          {%- for tag in tags %}
+            {%- assign tag_down = tag | downcase %}
+            {%- unless tag_down == 'travels' or tag_down == 'travel' or tag_down == 'spain' or tag_down == 'italy' %}
+              {%- assign tag_group = tag_groups | where: 'name', tag | first %}
+              {%- assign related_count = tag_group.size | minus: 1 %}
+              {%- if related_count > 0 and related_count < related_min %}
+                {%- assign related_min = related_count %}
+                {%- assign related_tag = tag %}
+              {%- endif %}
+            {%- endunless %}
+          {%- endfor %}
+        {%- endif %}
 
         <figure class="photo-card"
                 id="{{ photo_id }}"
@@ -128,8 +126,11 @@ extra_js: [photos]
                 data-tags="{{ tags_attr }}"
                 data-search="{{ location | append: ' ' | append: tags_attr | append: ' ' | append: photo_year | downcase | escape }}">
           <button class="photo-frame photo-open" type="button" aria-label="Open photo{% if location %} from {{ location | escape }}{% endif %}, {{ taken | date: '%d %B %Y' }}" data-photo-open>
-            <img class="photo-img"
-                 src="{{ web_src | relative_url }}"
+            {% assign variants = site.data.previews[web_src] %}
+            <img class="photo-img" width="480" height="360"
+                 src="{{ variants['480'].src | default: web_src | relative_url }}"
+                 {% if variants['900'] %}srcset="{{ variants['480'].src | relative_url }} 480w, {{ variants['900'].src | relative_url }} 900w"
+                 sizes="(min-width: 980px) 450px, (min-width: 840px) calc(50vw - 40px), calc(100vw - 48px)"{% endif %}
                  alt="{% if photo.alt %}{{ photo.alt | escape }}{% elsif location %}Photo taken in {{ location | escape }} on {{ taken | date: '%d %B %Y' }}{% else %}Photo taken on {{ taken | date: '%d %B %Y' }}{% endif %}"
                  decoding="async"
                  {% if forloop.index <= 2 %}loading="eager"{% else %}loading="lazy"{% endif %}

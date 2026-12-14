@@ -30,6 +30,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAGES_TOKEN || github.token }}
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -41,7 +43,8 @@ jobs:
 
       - name: Commit and push updates
         env:
-          GH_PAGES_TOKEN: ${{ secrets.GH_PAGES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          USE_DEFAULT_TOKEN: ${{ secrets.GH_PAGES_TOKEN == '' }}
         run: |
           if git diff --quiet -- _data/notes.yml; then
             echo "No note changes to commit."
@@ -53,8 +56,8 @@ jobs:
           git add _data/notes.yml
           git commit -m "chore(notes): sync from Bluesky"
 
-          if [ -n "${GH_PAGES_TOKEN}" ]; then
-            git remote set-url origin "https://x-access-token:${GH_PAGES_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          fi
-
           git push origin "HEAD:${GITHUB_REF_NAME}"
+          # Push events from GITHUB_TOKEN do not start a second workflow.
+          if [[ "$USE_DEFAULT_TOKEN" == true && "$GITHUB_REF_NAME" == gh-pages ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=garden-content-updated
+          fi

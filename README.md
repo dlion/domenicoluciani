@@ -188,6 +188,11 @@ YouTube/Vimeo iframes automatically get 16:9 responsive styling:
 - They are converted on the client and re‑rendered when switching theme (light/dark).
 
 ### 6) Images
+
+Push original images and content to `gh-pages`. [GitHub Actions](_docs/pages.md) generates responsive WebP files before Jekyll builds the site. Leave `assets/previews/` and `_data/previews.json` out of Git. The gallery uses 480 and 900 pixel crops and opens the full web image in the viewer.
+
+Local previews are optional. Run `ruby scripts/prepare-images.rb` with Ruby 3.4 and ImageMagick 7 to refresh them after changing images. New paths fall back to originals when no preview is available.
+
 - Place post images under `assets/images/posts/` and reference them with Liquid so `baseurl` is respected:
   `![alt]({{ '/assets/images/posts/my.png' | relative_url }})`
 - The hero image accepts local or remote paths (see front matter above).

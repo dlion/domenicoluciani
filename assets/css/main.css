@@ -447,6 +447,7 @@ p { margin: .9em 0; color: var(--text); }
 .page-content h6 {
   font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
 }
+.post-content img[width][height] { height: auto; }
 .post-content img,
 .page-content img,
 .post-content video,
@@ -1432,7 +1433,7 @@ div.highlighter-rouge {
 
 /* Small utility */
 .dot { margin: 0 .4rem; opacity: .6; }
-.author-avatar { border-radius: 50%; vertical-align: middle; }
+.author-avatar { object-fit: cover; border-radius: 50%; vertical-align: middle; }
 .author-name { margin-left: .45rem; }
 .visually-hidden { position: absolute; clip: rect(0 0 0 0); width: 1px; height: 1px; margin: -1px; overflow: hidden; }
 a {

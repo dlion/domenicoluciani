@@ -1,0 +1,89 @@
+name: Build and publish Tech Garden
+
+on:
+  push:
+    branches: [gh-pages]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [garden-content-updated]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: garden-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/gh-pages'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      JEKYLL_ENV: production
+      MAGICK_THREAD_LIMIT: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4.1'
+          bundler-cache: true
+      - name: Install WebP support
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends imagemagick
+          if ! command -v magick >/dev/null; then
+            # Ubuntu 24.04 ships ImageMagick 6 with separate binaries.
+            mkdir -p "$RUNNER_TEMP/im"
+            cat > "$RUNNER_TEMP/im/magick" <<'SH'
+          #!/bin/bash
+          if [[ "$1" == identify ]]; then shift; exec identify "$@"; fi
+          exec convert "$@"
+          SH
+            chmod +x "$RUNNER_TEMP/im/magick"
+            echo "$RUNNER_TEMP/im" >> "$GITHUB_PATH"
+          fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            assets/previews
+            _data/previews.json
+          key: previews-v1-${{ hashFiles('scripts/prepare-images.rb') }}-${{ hashFiles('assets/images/**', '_data/photos.yml', '_data/now.yml', '_data/about_photos.yml') }}
+          restore-keys: |
+            previews-v1-${{ hashFiles('scripts/prepare-images.rb') }}-
+      - name: Generate and validate previews
+        run: |
+          ruby scripts/prepare-images.rb
+          ruby scripts/check-previews.rb
+      - name: Build and check the gallery
+        run: |
+          bundle exec jekyll build --trace
+          bundle exec ruby scripts/check-previews.rb --site
+          bundle exec ruby tests/site.rb
+          node tests/search.cjs
+      # upload-pages-artifact v4 excludes dot directories, including WebFinger.
+      - name: Package Pages with .well-known
+        run: |
+          test -s _site/.well-known/webfinger
+          tar --dereference --hard-dereference -C _site -cf "$RUNNER_TEMP/artifact.tar" --exclude=.git --exclude=.github .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish

@@ -9,7 +9,7 @@
   </div>
   {% if cover %}
     {% assign dimensions = site.data.cover_sizes[cover] %}
-    {% unless cover contains '://' %}{% assign cover = cover | relative_url %}{% endunless %}
+    {% unless cover contains '://' %}{% assign cover = site.data.previews[cover]['800'].src | default: cover | relative_url %}{% endunless %}
     <img src="{{ cover | escape }}" alt="{{ page.image_alt | default: '' | escape }}"{% if dimensions %} width="{{ dimensions[0] }}" height="{{ dimensions[1] }}"{% endif %} decoding="async">
   {% endif %}
 </header>

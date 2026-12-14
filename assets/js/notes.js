@@ -76,13 +76,18 @@
     });
   };
 
+  const filterIndex = notes.map(note => ({
+    note,
+    tags: normalize(note.dataset.tags).split(',').filter(Boolean),
+    text: normalize(note.dataset.search)
+  }));
+
   const applyFilters = (syncUrl = false) => {
     const state = controlState();
     visibleNotes = [];
 
-    notes.forEach((note) => {
-      const tags = normalize(note.dataset.tags).split(',').filter(Boolean);
-      const matchesSearch = !state.q || normalize(note.dataset.search).includes(state.q);
+    filterIndex.forEach(({ note, tags, text }) => {
+      const matchesSearch = !state.q || text.includes(state.q);
       const matchesMood = !state.mood || note.dataset.mood === state.mood;
       const matchesYear = !state.year || note.dataset.year === state.year;
       const matchesTag = !state.tag || tags.includes(state.tag);

@@ -15,7 +15,8 @@
     const photos = row.querySelector('.place-photos');
     const { placeName, country } = button.dataset;
     const place = window.ABOUT_PLACES.find(p => p.name === placeName && p.country === country);
-    photos.hidden = !locations.some(location => location.includes(normalize(placeName)));
+    const name = normalize(placeName);
+    photos.hidden = !locations.some(location => location.includes(name));
     return { row, button, photos, place, query: normalize(row.dataset.placeSearch) };
   });
   let map;
@@ -52,21 +53,29 @@
     empty.hidden = visible !== 0;
     if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 7, animate: false });
   }
-  search.addEventListener('input', filter);
+  let frame;
+  search.addEventListener('input', () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(filter);
+  });
   reset.addEventListener('click', () => {
     search.value = '';
     filter();
   });
   filter();
 
-  function script(src) {
+  function loadAsset(src, stylesheet = false) {
     return new Promise((resolve, reject) => {
-      const tag = document.createElement('script');
-      tag.src = src;
+      const tag = document.createElement(stylesheet ? 'link' : 'script');
+      if (stylesheet) {
+        tag.rel = 'stylesheet';
+        tag.href = src;
+      } else tag.src = src;
       const timeout = setTimeout(() => reject(new Error('Map script timed out')), 12000);
       tag.onload = () => { clearTimeout(timeout); resolve(); };
       tag.onerror = () => { clearTimeout(timeout); reject(new Error('Map script unavailable')); };
-      document.head.appendChild(tag);
+      if (stylesheet) document.head.insertBefore(tag, document.querySelector('link[href*="/css/about.css"]'));
+      else document.head.appendChild(tag);
     });
   }
 
@@ -96,8 +105,8 @@
       css.rel = 'stylesheet';
       css.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css';
       document.head.appendChild(css);
-      await script('https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js');
-      await script('https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js');
+      await loadAsset('https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js');
+      await loadAsset('https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js');
       vector = L.maplibreGL({ style: style(), attributionControl: {
         customAttribution: '<a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       } });
@@ -117,8 +126,12 @@
     }
   }
 
-  function start() {
-    if (!window.L) {
+  async function start() {
+    const leaflet = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
+    try {
+      await Promise.all([loadAsset(leaflet + '.css', true), loadAsset(leaflet + '.js')]);
+      if (!window.L) throw new Error('Leaflet unavailable');
+    } catch {
       root.hidden = true;
       hint.textContent = 'Map unavailable. Browse the list below.';
       return;

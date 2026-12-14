@@ -26,11 +26,7 @@
     try { document.dispatchEvent(new CustomEvent('theme:change', { detail: finalColor })); } catch {}
   }
 
-  var stored = null;
-  try { stored = localStorage.getItem('appearance') || localStorage.getItem('theme'); } catch (e) {}
-  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var theme = stored || (prefersDark ? 'dark' : 'light');
-  applyTheme(theme == 'dark', false);
+  setThemeColor(root.dataset.theme);
 
   window.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('themeToggle');

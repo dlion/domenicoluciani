@@ -64,6 +64,7 @@ end
 doc('/now/').css('.timeline-body img').each do |image|
   check(image['loading'] == 'lazy', 'Eager timeline image')
 end
+check(doc('/about/').css('head [href*="leaflet"], script[src*="leaflet"]').empty?, 'Eager map dependency')
 about = doc('/about/')
 %w[experience places-ive-been open-source].each do |id|
   check(about.at_css("##{id} .section-lettering"), "Missing illustrated About section: #{id}")

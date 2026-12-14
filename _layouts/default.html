@@ -8,9 +8,15 @@ layout: none
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#ffffff">
-    <script data-cfasync="false" src="{{ '/assets/js/theme.js' | relative_url }}"></script>
-
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=29' | relative_url }}">
+    <script data-cfasync="false">
+      (function () {
+        var stored;
+        try { stored = localStorage.getItem('appearance') || localStorage.getItem('theme'); } catch {}
+        document.documentElement.dataset.theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
+    <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=2' | relative_url }}"></script>
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=30' | relative_url }}">
 
     {% assign page_title = page.title | default: site.title %}
     {% if page.url == '/' or page_title == 'Home' %}
@@ -35,9 +41,7 @@ layout: none
     {% include social-preview-meta.html title=full_title description=page_desc url=canonical_url %}
 
     <!-- Self-hosted fonts preload (key UI weights) -->
-    <link rel="preload" href="{{ '/assets/fonts/inter/Inter-Regular.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ '/assets/fonts/inter/Inter-SemiBold.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ '/assets/fonts/inter/Inter-Bold.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ '/assets/fonts/inter/Inter-Regular-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ '/assets/fonts/source-serif/SourceSerif4-Variable.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 
       <!-- Favicon / Icons -->
@@ -57,7 +61,7 @@ layout: none
     {% endif %}
     {% if page.extra_css %}
       {% for css in page.extra_css %}
-        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=7' | relative_url }}">
+        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=8' | relative_url }}">
       {% endfor %}
     {% endif %}
     <noscript><style>
@@ -112,6 +116,7 @@ layout: none
       <div class="adaptive-css raised" data-ea-publisher="domenicolucianicom" data-ea-type="text" id="footer"></div>
     </div>
 
+    {% unless page.hide_progress %}
     <script>
       // Progress bar
       (function() {
@@ -127,13 +132,20 @@ layout: none
           var pct = max ? (sc / max) : 0;
           bar.style.transform = 'scaleX(' + pct + ')';
         }
-        update();
-        document.addEventListener('scroll', update, {passive:true});
-        window.addEventListener('resize', update);
+        var frame;
+        function schedule() {
+          if (!frame) frame = requestAnimationFrame(function() {
+            frame = null;
+            update();
+          });
+        }
+        schedule();
+        document.addEventListener('scroll', schedule, {passive:true});
+        window.addEventListener('resize', schedule);
+        if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
       })();
-
     </script>
-    <script async src="https://media.ethicalads.io/media/client/ethicalads.min.js"></script>
+    {% endunless %}
     <script>
       (function() {
         var placements = document.querySelectorAll('[data-ea-publisher]');
@@ -161,19 +173,16 @@ layout: none
           return false;
         }
 
-        if (!attachListener()) {
-          var attempts = 0;
-          var maxAttempts = 25;
-          var poll = setInterval(function() {
-            attempts += 1;
-            if (attachListener()) {
-              clearInterval(poll);
-            } else if (attempts >= maxAttempts) {
-              clearInterval(poll);
-              removeAll();
-            }
-          }, 200);
-        }
+        var client = document.createElement('script');
+        client.src = 'https://media.ethicalads.io/media/client/ethicalads.min.js';
+        client.async = true;
+        client.onerror = removeAll;
+        client.onload = function() {
+          if (!attachListener()) window.addEventListener('load', function() {
+            if (!attachListener()) removeAll();
+          }, {once: true});
+        };
+        document.body.appendChild(client);
       })();
     </script>
     {% if page.cdn_js %}
@@ -183,7 +192,7 @@ layout: none
     {% endif %}
     {% if page.extra_js %}
       {% for js in page.extra_js %}
-        <script src="{{ '/assets/js/' | append: js | append: '.js?v=6' | relative_url }}" defer></script>
+        <script src="{{ '/assets/js/' | append: js | append: '.js?v=7' | relative_url }}" defer></script>
       {% endfor %}
     {% endif %}
     <script data-cfasync="false" src="{{ '/assets/js/main.js?v=3' | relative_url }}" defer></script>

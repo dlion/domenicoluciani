@@ -73,13 +73,18 @@
     window.history.replaceState(null, '', url);
   };
 
+  const filterIndex = cards.map(card => ({
+    card,
+    tags: normalize(card.dataset.tags).split(',').filter(Boolean),
+    text: normalize(card.dataset.search)
+  }));
+
   const applyFilters = (syncUrl = false) => {
     const state = controlState();
     visibleCards = [];
 
-    cards.forEach((card) => {
-      const tags = normalize(card.dataset.tags).split(',').filter(Boolean);
-      const matchesSearch = !state.q || normalize(card.dataset.search).includes(state.q);
+    filterIndex.forEach(({ card, tags, text }) => {
+      const matchesSearch = !state.q || text.includes(state.q);
       const matchesYear = !state.year || card.dataset.year === state.year;
       const matchesTag = !state.tag || tags.includes(state.tag);
       const visible = matchesSearch && matchesYear && matchesTag;

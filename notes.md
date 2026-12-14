@@ -106,7 +106,8 @@ extra_js: [notes]
         {% assign tags_attr = '' %}
         {% if tags and tags.size > 0 %}{% assign tags_attr = tags | join: ',' | downcase %}{% endif %}
         {% assign note_year = note.date | date: "%Y" %}
-        {% assign note_text = note.content | markdownify | strip_html | strip_newlines | downcase %}
+        {% assign note_html = note.content | markdownify %}
+        {% assign note_text = note_html | strip_html | strip_newlines | downcase %}
         {% assign photo_trail_tag = '' %}
         {% for tag in tags %}
           {% if photo_trail_tag == '' and all_photo_tags contains tag %}{% assign photo_trail_tag = tag %}{% endif %}
@@ -153,7 +154,7 @@ extra_js: [notes]
             {% if source_url != '' %}<a class="note-source" href="{{ source_url }}" target="_blank" rel="noopener">Bluesky source</a>{% endif %}
             <button class="note-copy" type="button" data-copy-note="{{ note_id }}">Copy link</button>
           </header>
-          <div class="note-content">{{ note.content | markdownify }}</div>
+          <div class="note-content">{% include inline-images.html html=note_html %}</div>
           {% if tags and tags.size > 0 %}
             <footer class="note-footer">
               <div class="note-tags">

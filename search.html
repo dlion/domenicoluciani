@@ -53,11 +53,9 @@ hide_progress: true
         : escapeHtml(part)).join('');
     }
 
-    function buildSnippet(text, query, radius) {
+    function buildSnippet(text, query, radius, idx) {
       if (!text || !query) return '';
-      var lower = text.toLowerCase();
       var q = query.toLowerCase();
-      var idx = lower.indexOf(q);
       if (idx === -1) return '';
       var start = Math.max(0, idx - radius);
       var end = Math.min(text.length, idx + q.length + radius);
@@ -84,7 +82,7 @@ hide_progress: true
         var descHtml = description ? '<div class="desc">' + highlight(description, query) + '</div>' : '';
         var snippet = '';
         if (item.contentHit) {
-          snippet = buildSnippet(p.content, query, 60);
+          snippet = buildSnippet(p.content, query, 60, item.position);
         }
         var snippetHtml = snippet ? '<div class="desc content-snippet">Content: ' + highlight(snippet, query) + '</div>' : '';
         var where = [];
@@ -105,7 +103,7 @@ hide_progress: true
     function normalizeData(list, type) {
       return (list || []).map(function(item) {
         var tags = Array.isArray(item.tags) ? item.tags : [];
-        return {
+        const post = {
           title: normalize(item.title),
           url: item.url || '',
           date: item.date || '',
@@ -115,6 +113,8 @@ hide_progress: true
           type: type || item.type || 'post',
           tags: tags.map(function(tag) { return String(tag || '').toLowerCase(); })
         };
+        post.search = { title: post.title.toLowerCase(), desc: post.desc.toLowerCase(), content: post.content.toLowerCase() };
+        return post;
       });
     }
 
@@ -153,12 +153,15 @@ hide_progress: true
         return;
       }
       if (current !== revision) return;
-      const matches = data.map(post => ({
-        post,
-        titleHit: post.title.toLowerCase().includes(term),
-        descHit: post.desc.toLowerCase().includes(term),
-        contentHit: post.content.toLowerCase().includes(term)
-      })).filter(hit => hit.titleHit || hit.descHit || hit.contentHit);
+      const matches = [];
+      for (const post of data) {
+        const titleHit = post.search.title.includes(term);
+        const descHit = post.search.desc.includes(term);
+        const position = post.search.content.indexOf(term);
+        if (titleHit || descHit || position >= 0) {
+          matches.push({ post, titleHit, descHit, position, contentHit: position >= 0 });
+        }
+      }
       render(matches, query);
     }
 

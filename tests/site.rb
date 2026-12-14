@@ -20,10 +20,9 @@ end
 
 notes = doc('notes/').css('.note-item').map { |el| "/notes/##{el['id']}" }
 check(notes.uniq.size == notes.size && !notes.include?('/notes/#'), 'Missing or duplicate ID')
-%w[notes search].each do |key|
-  urls = JSON.parse(read("#{key}.json")).map { |n| n['url'] }.grep(%r{^/notes/#})
-  check(urls.sort == notes.sort, "Broken anchors in #{key}.json")
-end
+note_urls = JSON.parse(read('notes.json')).map { |note| note.fetch('url') }
+check(note_urls.sort == notes.sort, 'Broken anchors in notes.json')
+check(!File.exist?('_site/search.json'), 'Unexpected legacy search index')
 
 urls = Nokogiri::XML(read('sitemap.xml')) { |cfg| cfg.strict }.remove_namespaces!.xpath('//loc').map { |loc| URI(loc.text).path }
 articles = JSON.parse(read('posts.json')).map { |post| post['url'] }

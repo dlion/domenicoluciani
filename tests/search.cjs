@@ -49,6 +49,7 @@ function reply(index, title) {
   scopes[2].checked = false;
   scopes[3].checked = true;
   const failure = search('test');
+  assert.deepEqual(requests.map(request => request.url), ['/posts.json', '/notes.json', '/bookmarks.json']);
   requests[2].resolve({ok:false});
   await failure;
   assert.match(results.innerHTML, /Retry/);

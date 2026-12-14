@@ -16,7 +16,7 @@ layout: none
       })();
     </script>
     <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=3' | relative_url }}"></script>
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=46' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=47' | relative_url }}">
 
     {% assign page_title = page.title | default: site.title %}
     {% if page.url == '/' or page_title == 'Home' %}
@@ -67,7 +67,7 @@ layout: none
       {% endfor %}
     {% endif %}
     {% if page.tags contains 'bookmarks' %}
-      <link rel="stylesheet" href="{{ '/assets/css/bookmarks.css?v=13' | relative_url }}">
+      <link rel="stylesheet" href="{{ '/assets/css/bookmarks.css?v=14' | relative_url }}">
     {% endif %}
     {% if page.extra_css %}
       {% for css in page.extra_css %}

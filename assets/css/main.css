@@ -477,6 +477,21 @@ p { margin: .9em 0; color: var(--text); }
 .page-content h6 {
   font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
 }
+.post-content > :is(h2,h3,h4,h5,h6) { text-wrap:pretty; line-height:1.3; letter-spacing:-.02em; margin-block:1.65em .5em; }
+.post-content > h2 { font-size:clamp(1.43rem,2.6vw,1.8rem); font-weight:700; }
+.post-content > h2::before {
+  content:"";
+  display:block;
+  width:2.6rem;
+  height:.32rem;
+  margin-bottom:.42em;
+  background:var(--link);
+  clip-path:polygon(0 60%,35% 12%,85% 22%,100% 52%,65% 47%,8% 93%);
+}
+.post-content > h3 { font-size:clamp(1.18rem,2.1vw,1.32rem); color:color-mix(in srgb,var(--link) 35%,var(--text)); }
+.post-content > h4 { font:italic 600 1.16rem/1.4 'Source Serif 4',Georgia,serif; }
+.post-content > :is(h5,h6) { font-size:1rem; letter-spacing:.02em; }
+.post-content > h6 { color:var(--muted); }
 .post-content img[width][height] { height: auto; }
 .post-content img,
 .page-content img,
@@ -552,61 +567,48 @@ p { margin: .9em 0; color: var(--text); }
   background: color-mix(in srgb, var(--surface-2) 80%, transparent);
 }
 
-.post-content blockquote,
-.page-content blockquote {
-  margin: 1.3rem 0;
-  padding: 1rem 1.2rem;
-  border-left: 3px solid var(--link);
-  background: color-mix(in srgb, var(--surface-2) 85%, transparent);
-  border-radius: 12px;
-}
-
-.post-content blockquote.callout,
-.page-content blockquote.callout {
-  --callout-icon: "💡";
-  --callout-accent: var(--callout-info);
-  margin: 1.6rem 0;
-  padding: 1.1rem 1.2rem 1.1rem 3.2rem;
-  border-radius: 16px;
-  border-left: none;
-  background: linear-gradient(135deg,
-      color-mix(in srgb, var(--callout-accent) 14%, var(--code-surface) 86%) 0%,
-      color-mix(in srgb, var(--callout-accent) 6%, var(--code-surface) 94%) 100%);
-  border: 1px solid color-mix(in srgb, var(--callout-accent) 35%, transparent);
-  box-shadow: 0 16px 36px rgba(15,23,42,.09);
+/* Marginal marks leave the reading column open. */
+:is(.post-content,.page-content) blockquote:not(.twitter-tweet) {
   position: relative;
-  color: var(--text);
+  margin-block: 1.65rem;
+  padding: .12rem 0 .12rem 2.15rem;
 }
-
-.post-content blockquote.callout::before,
-.page-content blockquote.callout::before {
-  content: var(--callout-icon);
+:is(.post-content,.page-content) blockquote:not(.twitter-tweet)::before {
+  content: "“";
   position: absolute;
-  left: 1.2rem;
-  top: 1.1rem;
-  font-size: 1.45rem;
-  line-height: 1;
+  inset: -.12rem auto auto 0;
+  color: var(--link);
+  font: 3.8rem/1 Georgia,serif;
 }
-
-.post-content blockquote.callout strong:first-child,
-.page-content blockquote.callout strong:first-child {
-  display: block;
-  margin-bottom: .35rem;
-  font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
-  letter-spacing: .01em;
+:is(.post-content,.page-content) blockquote > :first-child { margin-top: 0; }
+:is(.post-content,.page-content) blockquote > :last-child { margin-bottom: 0; }
+:where(.post-content,.page-content) blockquote.callout {
+  --mark: var(--callout-info);
+  --symbol: "i";
 }
-
-.post-content blockquote.callout p,
-.page-content blockquote.callout p { margin: .6rem 0; }
-.post-content blockquote.callout p:first-of-type,
-.page-content blockquote.callout p:first-of-type { margin-top: 0; }
-.post-content blockquote.callout p:last-of-type,
-.page-content blockquote.callout p:last-of-type { margin-bottom: 0; }
-
-.post-content blockquote.callout.info,    .page-content blockquote.callout.info    { --callout-accent: var(--callout-info);    --callout-icon: "ℹ️"; }
-.post-content blockquote.callout.warn,    .page-content blockquote.callout.warn    { --callout-accent: var(--callout-warn);    --callout-icon: "⚠️"; }
-.post-content blockquote.callout.error,   .page-content blockquote.callout.error   { --callout-accent: var(--callout-error);   --callout-icon: "⛔"; }
-.post-content blockquote.callout.success, .page-content blockquote.callout.success { --callout-accent: var(--callout-success); --callout-icon: "✅"; }
+blockquote.callout.warn { --mark: var(--callout-warn); --symbol: "!"; }
+blockquote.callout.error { --mark: var(--callout-error); --symbol: "×"; }
+blockquote.callout.success { --mark: var(--callout-success); --symbol: "✓"; }
+:is(.post-content,.page-content) blockquote.callout:not(.twitter-tweet)::before {
+  content: var(--symbol);
+  top: .22rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 2px solid currentColor;
+  border-radius: 47% 54% 46% 52%;
+  rotate: -7deg;
+  text-align: center;
+  font: bold italic 1rem/1.3rem Georgia,serif;
+  color: color-mix(in srgb,var(--mark) 72%,var(--text));
+}
+blockquote.callout > p:first-child > strong:first-child {
+  display:block;
+  margin-bottom:.3rem;
+  font: 650 1.05rem/1.55 Inter,sans-serif;
+  color: color-mix(in srgb,var(--mark) 55%,var(--text));
+}
+.post-content .twitter-tweet { margin-inline:auto !important; max-width:100%; }
+.post-content .twitter-tweet iframe { margin-block:0; }
 
 .post-content table:not(.rouge-table),
 .page-content table:not(.rouge-table) {
@@ -937,15 +939,6 @@ div.highlighter-rouge {
   font: .91em/1.5 "SFMono-Regular", Menlo, Consolas, monospace;
   color: var(--code-function);
 }
-.post-content blockquote, .post-content blockquote.callout {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  padding: .15rem 0 .15rem 1.25rem;
-  border-inline-start: 2px solid var(--callout-accent, var(--link));
-}
-.post-content blockquote.callout::before { position: static; float: left; margin-right: .55rem; }
 .post-content .mermaid { border: 0; background: transparent; box-shadow: none; border-radius: 0; }
 .post-content :is(img,video,iframe) { border-radius: 4px; }
 
@@ -1302,8 +1295,9 @@ html[data-theme="dark"] .bright-cover img { filter: brightness(.86); }
 }
 .pagination-prev { grid-column: 1; justify-self: start; }
 .pagination-next { grid-column: 3; justify-self: end; }
-.pagination-link .sketch { width: 2rem; height: auto; stroke-width: 3; }
+.pagination-link .sketch { width: 2.5rem; height: auto; stroke-width: 3; }
 .pagination-prev .sketch { rotate: 180deg; }
+.pagination-link:is(:hover,:focus-visible) > span { text-decoration:underline; text-underline-offset:.25em; }
 .pagination-link:is(:hover,:focus-visible) .sketch { transform: translateX(4px); }
 .pagination-status {
   grid-column: 2;
@@ -1385,8 +1379,10 @@ html[data-theme="dark"] .bright-cover img { filter: brightness(.86); }
 
 /* Small utility */
 .dot { margin: 0 .4rem; opacity: .6; }
-.author-avatar { object-fit: cover; border-radius: 50%; vertical-align: middle; }
-.author-name { margin-left: .45rem; }
+.byline-author { display:inline-flex; gap:.68rem; align-items:center; vertical-align:middle; position:relative; color:var(--text); text-decoration:none; font-weight:500; }
+.byline-author:is(:hover,:focus-visible) span { text-decoration:underline; text-underline-offset:.25em; }
+.author-avatar { object-fit:cover; border-radius:48% 52% 47% 54%; }
+.byline-author::before { content:""; position:absolute; inset:-2px auto auto -2px; width:36px; height:36px; border:1.5px solid var(--link); border-radius:51% 47% 52% 46%; rotate:-17deg; }
 .visually-hidden { position: absolute; clip: rect(0 0 0 0); width: 1px; height: 1px; margin: -1px; overflow: hidden; }
 a {
   color: color-mix(in srgb, var(--link) 78%, var(--text) 22%);

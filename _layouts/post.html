@@ -29,8 +29,10 @@ layout: default
       {% else %}
         {% assign avatar_url = site.data.previews[avatar]['160'].src | default: avatar | relative_url %}
       {% endif %}
-      <img class="author-avatar" src="{{ avatar_url }}" alt="{{ site.author }}" width="28" height="28" />
-      <span class="author-name">{{ site.author }}</span>
+      <a class="byline-author" href="{{ '/about/' | relative_url }}" rel="author">
+        <img class="author-avatar" src="{{ avatar_url }}" alt="" width="34" height="34" />
+        <span>{{ site.author }}</span>
+      </a>
       <span class="dot">•</span>
       <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
         {{ page.date | date: "%d %b %Y" }}

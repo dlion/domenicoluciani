@@ -31,3 +31,6 @@
 .month-nav a[rel=next] { margin-left: auto; }
 .month-nav .sketch, .back-to-shelf .sketch { width: 1.8rem; stroke-width: 3; }
 .month-nav a[rel=prev] svg, .back-to-shelf svg { transform: rotate(180deg); }
+.month-list h1 time { color:var(--muted); font:italic 1.45rem 'Source Serif 4',Georgia,serif; }
+.month-list h1 small { margin-left:auto; }
+.month-list h1 .section-lettering { max-width:calc(100% - 3.5em); }

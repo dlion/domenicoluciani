@@ -14,16 +14,16 @@
 <nav class="pagination" aria-label="Pagination">
   {% if prev_path %}
     <a class="pagination-link pagination-prev" href="{{ prev_path | relative_url }}#entries" rel="prev">
-      {% include sketch.html name="arrow" %}<span>Newer<span class="pagination-word"> posts</span></span>
+      {% include sketch.html name="archive-arrow" %}<span>Newer<span class="pagination-word"> posts</span></span>
     </a>
   {% endif %}
   <span class="pagination-status">
-    <span class="visually-hidden">Page </span><strong>{{ page_num }}</strong>
+    <span class="pagination-word">Page </span><strong>{{ page_num }}</strong>
     <span aria-hidden="true"> / </span><span class="visually-hidden"> of </span>{{ total_pages }}
   </span>
   {% if next_path %}
     <a class="pagination-link pagination-next" href="{{ next_path | relative_url }}#entries" rel="next">
-      <span>Older<span class="pagination-word"> posts</span></span>{% include sketch.html name="arrow" %}
+      <span>Older<span class="pagination-word"> posts</span></span>{% include sketch.html name="archive-arrow" %}
     </a>
   {% endif %}
 </nav>

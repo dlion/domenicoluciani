@@ -40,8 +40,9 @@ hide_progress: true
 </section>
 
 <nav class="about-links" aria-label="More about me">
-  {% include about-link.html path="/now/" icon="now" title="What I’m doing now" label="See my latest update" %}
-  {% include about-link.html path="/bookmarks/" icon="bookmarks" title="Bookmarks I kept" label="Browse the monthly collection" %}
+  {% include about-link.html path="/now/" icon="now" title="Now" label="My latest update" %}
+  {% include about-link.html path="/someday/" icon="someday" title="Someday" label="My wish list" %}
+  {% include about-link.html path="/bookmarks/" icon="bookmarks" title="Bookmarks" label="My reading list" %}
 </nav>
 
 <h2 class="about-section" id="experience">{% include section-title.html icon="career" title="Experience" %}</h2>

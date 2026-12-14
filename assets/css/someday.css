@@ -1,0 +1,38 @@
+.wishbook { max-width: 720px; margin-inline: auto; --pen: var(--entry-accent, #0f766e); }
+.wishbook header, .wish-count, .wish-note, .wish-note a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.wishbook header { justify-content: space-between; gap: .6rem; }
+.wishbook h1, .wish-count { margin: 0; }
+.wish-count { color: var(--pen); font-size: .88rem; gap: .5rem; }
+.wish-intro { margin: .85rem 0 1.15rem; color: var(--muted); line-height: 1.55; }
+.wishbook ul { list-style: none; padding: 0; margin: 0; }
+.wishbook li {
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr);
+  gap: .8rem;
+  padding: .8rem 0;
+  align-items: start;
+}
+.wishbook li + li { border-top: 1px dashed var(--border); }
+.wish-mark { color: var(--muted); }
+.wishbook li:nth-child(3n) .wish-mark { transform: rotate(6deg); }
+.wishbook li:nth-child(3n+1) .wish-mark { transform: rotate(-4deg); }
+.wish-text { font: 1.22rem/1.5 'Source Serif 4', Georgia, serif; }
+.fulfilled .wish-mark { color: var(--pen); }
+.fulfilled .wish-text {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: linear-gradient(179.4deg,transparent 46%,var(--pen) 48% 51%,transparent 53%);
+}
+.wish-note { gap: .25rem 1rem; margin-top: .2rem; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.wish-note a { color: var(--link); text-decoration: none; gap: .28rem; min-height: 32px; }
+.wish-note a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .22em; }
+.wish-note .sketch { width: 1.45rem; height: auto; stroke-width: 3; }
+@media (max-width: 540px) {
+  .wish-text { font-size: 1.12rem; }
+  .wishbook li { gap: .55rem; }
+  .wish-note span { flex-basis: 100%; }
+}

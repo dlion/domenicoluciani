@@ -83,7 +83,19 @@ about = doc('/about/')
 %w[experience places-ive-been open-source].each do |id|
   check(about.at_css("##{id} .section-lettering"), "Missing illustrated About section: #{id}")
 end
-check(about.css('.about-links a .section-lettering, .about-next a .section-lettering').size == 4, 'Incomplete About links')
+check(about.css('.about-links a .section-lettering, .about-next a .section-lettering').size == 5, 'Incomplete About links')
+check(about.at_css('.about-links a[href="/someday/"]'), 'Missing Someday link')
+wishbook = doc('someday/')
+wishes = wishbook.css('.wishbook li')
+check(!wishes.empty? && wishbook.at_css('.wish-count').text.strip == "#{wishes.count { |w| w['class'] == 'fulfilled' }} of #{wishes.size} done", 'Incorrect wish count')
+wishbook.css('.wish-note a').each do |link|
+  url = URI(link['href'])
+  target = doc(url.path)
+  check(target.at_css("[id='#{url.fragment}']"), 'Missing wish destination') if url.fragment
+  filters = URI.decode_www_form(url.query || '').to_h
+  next unless filters['tag']
+  check(target.css('.photo-card').any? { |card| card['data-tags'].split(',').include?(filters['tag']) && (!filters['year'] || filters['year'] == card['data-year']) }, 'Empty wish gallery')
+end
 locations = YAML.load_file('_data/about_places.yml')
 check(about.css('[data-place-entry]').size == locations.size, 'Missing atlas entries')
 archive = []

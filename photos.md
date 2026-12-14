@@ -6,7 +6,7 @@ description: "Small moments, wide places."
 permalink: /photos/
 hide_progress: true
 extra_css: [explore, photos]
-extra_js: [photos]
+extra_js: [explore, photos]
 ---
 
 <section class="photos-page">
@@ -157,8 +157,8 @@ extra_js: [photos]
     </div>
 
     <section class="explore-empty" id="photosEmpty" hidden>
-      <h2>No photos on this path—yet.</h2>
-      <p>Try another place, year, or tag, or let “Surprise me” choose the next stop.</p>
+      <h2 class="home-section-title">{% include section-title.html icon="search" title="No photos found" %}</h2>
+      <p>Try a different place or <a href="{{ '/photos/' | relative_url }}">clear all filters</a>.</p>
     </section>
 
     <dialog class="photo-viewer" id="photoViewer" aria-labelledby="photoViewerLocation" aria-describedby="photoViewerDate">

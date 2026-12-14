@@ -233,3 +233,9 @@ preview_links = doc('/rss/').css('.feed-list a').map { |link| link['href'] }
 check(preview_links == feed.xpath('//item/link').map { |node| URI(node.text).path }, 'RSS preview differs from feed')
 stylesheet = Nokogiri::XSLT(read('assets/rss.xsl'))
 check(stylesheet.transform(Nokogiri::XML(read('feed.xml'))).xpath('//li').size == preview_links.size, 'Invalid RSS stylesheet')
+
+%w[notes photos].each do |section|
+  page = doc("/#{section}/")
+  check(page.at_css('.explore-empty a')['href'] == "/#{section}/", "No reset for #{section}")
+  check(page.at_css('script[src*="/explore.js"]'), "Missing shared filters for #{section}")
+end

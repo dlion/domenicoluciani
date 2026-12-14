@@ -1566,3 +1566,9 @@ body:has(.article-map) { height: auto; min-height: 100%; }
   .map-current:not(:empty)::before { content: none; }
   .article-map a { min-height: 44px; }
 }
+
+[data-feedback="Copied"] { color:var(--garden-accent, var(--link)); }
+[data-feedback="Copy failed"] { color:color-mix(in srgb,var(--callout-error) 60%,var(--text)); }
+.heading-anchor[data-feedback] { opacity:1; transform:none; width:auto; }
+.heading-anchor[data-feedback]::after { content:attr(data-feedback); font:500 .8rem Inter,sans-serif; margin-left:.3rem; }
+#resultCount[aria-busy="true"] { color:var(--link); }

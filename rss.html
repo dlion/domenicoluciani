@@ -12,7 +12,7 @@ hide_progress: true
   <p>Get new writing and monthly bookmarks in your feed reader. Paste this address to subscribe.</p>
   <div class="feed-address">
     <a href="{{ '/feed.xml' | relative_url }}">{{ feed_url }}</a>
-    <button hidden type="button" data-copy-feed="{{ feed_url }}">Copy address</button>
+    <button hidden type="button" aria-live="polite" data-copy-feed="{{ feed_url }}">Copy address</button>
   </div>
   <p class="feed-readers">Open in <a href="https://feedly.com/i/subscription/feed/{{ feed_url }}">Feedly</a>, <a href="https://www.inoreader.com/feed/{{ feed_url }}">Inoreader</a> or <a href="https://www.newsblur.com/?url={{ feed_url | url_encode }}">NewsBlur</a>.</p>
   <h2 class="home-section-title">{% include section-title.html icon="journal" title="In the feed" %}</h2>

@@ -127,6 +127,7 @@ hide_progress: true
       else url.searchParams.set('scope', scope);
       if (url.href !== window.location.href) window.history.replaceState(null, '', url);
       results.innerHTML = '';
+      count.ariaBusy = String(Boolean(query));
       count.textContent = query ? 'Loading results…' : '';
       if (!query) return;
       let data;
@@ -135,12 +136,14 @@ hide_progress: true
         data = (await Promise.all(selected.map(loadIndex))).flat();
       } catch {
         if (current !== revision) return;
+        count.ariaBusy = 'false';
         count.textContent = 'Could not load results.';
         results.innerHTML = '<li><button type="button">Retry</button></li>';
         results.querySelector('button').addEventListener('click', runSearch);
         return;
       }
       if (current !== revision) return;
+      count.ariaBusy = 'false';
       const term = escapeRegExp(query);
       const wholeTerm = /^go$/i.test(query) ? 'go(?:lang)?' : term;
       const word = new RegExp('(?<![\\p{L}\\p{N}_])(' + wholeTerm + ')(?![\\p{L}\\p{N}_])', 'iu');

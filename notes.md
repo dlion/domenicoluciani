@@ -6,7 +6,7 @@ description: "Short thoughts, tiny moments, and small discoveries."
 permalink: /notes/
 hide_progress: true
 extra_css: [explore, notes]
-extra_js: [notes]
+extra_js: [explore, notes]
 ---
 
 <section class="notes-page">
@@ -152,7 +152,7 @@ extra_js: [notes]
               <span class="note-location">📍 {{ location }}</span>
             {% endif %}
             {% if source_url != '' %}<a class="note-source" href="{{ source_url }}" target="_blank" rel="noopener">{% include sketch.html name="bluesky" %} Bluesky source</a>{% endif %}
-            <button class="note-copy" type="button" data-copy-note="{{ note_id }}">Copy link</button>
+            <button class="note-copy" aria-live="polite" type="button" data-copy-note="{{ note_id }}">Copy link</button>
           </header>
           <div class="note-content">{% include inline-images.html html=note_html %}</div>
           {% if tags and tags.size > 0 %}
@@ -186,8 +186,8 @@ extra_js: [notes]
     </div>
 
     <section class="explore-empty" id="notesEmpty" hidden>
-      <h2>Nothing is growing here—yet.</h2>
-      <p>Try another mood, year, tag, or search phrase.</p>
+      <h2 class="home-section-title">{% include section-title.html icon="search" title="No notes found" %}</h2>
+      <p>Try a different word or <a href="{{ '/notes/' | relative_url }}">clear all filters</a>.</p>
     </section>
   {% else %}
     <p class="muted">No notes yet.</p>

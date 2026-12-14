@@ -1,18 +1,9 @@
 (() => {
   const page = document.querySelector('.photos-page');
-  if (!page) return;
+  if (!page?.querySelector(".explore-form")) return;
 
   const cards = Array.from(page.querySelectorAll('.photo-card'));
-  const form = page.querySelector('#photosExploreForm');
-  const searchInput = page.querySelector('#photosSearch');
-  const yearSelect = page.querySelector('#photosYear');
-  const tagSelect = page.querySelector('#photosTag');
-  const clearLink = page.querySelector('#photosClear');
   const surpriseButton = page.querySelector('#photosSurprise');
-  const resultSummary = page.querySelector('#photosResultSummary');
-  const initialSummary = resultSummary?.textContent;
-  const emptyState = page.querySelector('#photosEmpty');
-
   const viewer = page.querySelector('#photoViewer');
   const viewerImage = page.querySelector('#photoViewerImage');
   const position = page.querySelector('#photoPosition');
@@ -25,106 +16,14 @@
   const viewerNext = page.querySelector('[data-photo-next]');
   const viewerCopy = page.querySelector('[data-photo-copy]');
 
-  let visibleCards = cards.slice();
-  let activeCard = null;
-  let filterFrame = 0;
-
-  const normalize = (value) => (value || '')
-    .toString()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase();
-  const pluralize = (count, singular) => `${count} ${singular}${count === 1 ? '' : 's'}`;
-
-  const readUrlState = () => {
-    const params = new URLSearchParams(window.location.search);
-    return {
-      q: params.get('q') || params.get('place') || '',
-      year: params.get('year') || '',
-      tag: normalize(params.get('tag') || params.get('t'))
-    };
-  };
-
-  const setControls = (state) => {
-    if (searchInput) searchInput.value = state.q;
-    if (yearSelect) yearSelect.value = state.year;
-    if (tagSelect) {
-      const exists = Array.from(tagSelect.options).some((option) => option.value === state.tag);
-      tagSelect.value = exists ? state.tag : '';
-    }
-  };
-
-  const controlState = () => ({
-    q: normalize(searchInput && searchInput.value),
-    year: yearSelect ? yearSelect.value : '',
-    tag: normalize(tagSelect && tagSelect.value)
-  });
-
-  const updateUrl = (state) => {
-    const url = new URL(window.location.href);
-    [['q', state.q], ['year', state.year], ['tag', state.tag]].forEach(([key, value]) => {
-      if (value) url.searchParams.set(key, value);
-      else url.searchParams.delete(key);
-    });
-    url.searchParams.delete('t');
-    url.searchParams.delete('place');
-    url.searchParams.delete('view');
-    window.history.replaceState(null, '', url);
-  };
-
-  const filterIndex = cards.map(card => ({
-    card,
-    tags: normalize(card.dataset.tags).split(',').filter(Boolean),
-    text: normalize(card.dataset.search)
-  }));
-
-  const applyFilters = (syncUrl = false) => {
-    const state = controlState();
-    visibleCards = [];
-
-    filterIndex.forEach(({ card, tags, text }) => {
-      const matchesSearch = !state.q || text.includes(state.q);
-      const matchesYear = !state.year || card.dataset.year === state.year;
-      const matchesTag = !state.tag || tags.includes(state.tag);
-      const visible = matchesSearch && matchesYear && matchesTag;
-      card.classList.toggle('is-hidden', !visible);
-      if (visible) visibleCards.push(card);
-    });
-
-    const filtered = Object.values(state).some(Boolean);
-    if (resultSummary) resultSummary.textContent = filtered ? pluralize(visibleCards.length, 'photo') : initialSummary;
-    if (clearLink) clearLink.hidden = !filtered;
-    if (surpriseButton) surpriseButton.disabled = !visibleCards.length;
-    if (emptyState) emptyState.hidden = visibleCards.length !== 0;
-    if (syncUrl) updateUrl(state);
-  };
-
-  const queueFilter = () => {
-    window.cancelAnimationFrame(filterFrame);
-    filterFrame = window.requestAnimationFrame(() => applyFilters(true));
-  };
-
+  let visibleCards, activeCard;
+  const { normalize, reset } = gardenExplorer(page, cards, surpriseButton, visible => { visibleCards = visible; });
+  const resetCopy = bindGardenCopy(viewerCopy, () => linkForCard(activeCard));
   const linkForCard = (card) => `${window.location.origin}${window.location.pathname}${window.location.search}#${card.id}`;
-
-  const copyText = async (value) => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(value);
-      return;
-    }
-    const area = document.createElement('textarea');
-    area.value = value;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.select();
-    document.execCommand('copy');
-    area.remove();
-  };
 
   const renderViewer = (card) => {
     if (!card || !viewerImage) return;
+    resetCopy();
     const sourceImage = card.querySelector('.photo-img');
     viewerImage.src = card.dataset.photoSrc || sourceImage.src;
     viewerImage.alt = sourceImage ? sourceImage.alt : 'Selected photo';
@@ -145,7 +44,7 @@
 
   const openViewer = (card, fromUrl = false) => {
     if (!viewer || !card) return;
-    if (!visibleCards.includes(card)) visibleCards = cards.filter((item) => !item.classList.contains('is-hidden'));
+    if (!visibleCards.includes(card)) reset();
     renderViewer(card);
     document.body.classList.add('photo-viewer-open');
     if (typeof viewer.showModal === 'function' && !viewer.open) viewer.showModal();
@@ -187,40 +86,6 @@
     window.history.replaceState(window.history.state, '', url);
   };
 
-  const initialState = readUrlState();
-  setControls(initialState);
-  applyFilters(false);
-
-  if (form) {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      applyFilters(true);
-    });
-    form.addEventListener('input', queueFilter);
-    form.addEventListener('change', () => applyFilters(true));
-  }
-
-  if (clearLink) {
-    clearLink.addEventListener('click', (event) => {
-      event.preventDefault();
-      setControls({ q: '', year: '', tag: '' });
-      applyFilters(true);
-      if (searchInput) searchInput.focus();
-    });
-  }
-
-  page.querySelectorAll('.photo-tag, .photo-related').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      const url = new URL(link.href);
-      const tag = normalize(url.searchParams.get('tag') || url.searchParams.get('t'));
-      if (!tag || !tagSelect) return;
-      event.preventDefault();
-      tagSelect.value = tag;
-      applyFilters(true);
-      page.querySelector('.explore-panel').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    });
-  });
-
   cards.forEach((card) => {
     const button = card.querySelector('[data-photo-open]');
     card.querySelector('.photo-permalink')?.addEventListener('click', event => {
@@ -241,20 +106,6 @@
   if (viewerClose) viewerClose.addEventListener('click', () => closeViewer());
   if (viewerPrevious) viewerPrevious.addEventListener('click', () => moveViewer(-1));
   if (viewerNext) viewerNext.addEventListener('click', () => moveViewer(1));
-  if (viewerCopy) {
-    viewerCopy.addEventListener('click', async () => {
-      if (!activeCard) return;
-      const original = viewerCopy.textContent;
-      try {
-        await copyText(linkForCard(activeCard));
-        viewerCopy.textContent = 'Copied';
-        window.setTimeout(() => { viewerCopy.textContent = original; }, 1200);
-      } catch (_) {
-        viewerCopy.textContent = 'Copy failed';
-      }
-    });
-  }
-
   if (viewer) {
     viewer.addEventListener('cancel', (event) => {
       event.preventDefault();
@@ -278,9 +129,5 @@
   }
 
   syncViewer();
-  window.addEventListener('popstate', () => {
-    setControls(readUrlState());
-    applyFilters(false);
-    syncViewer();
-  });
+  window.addEventListener('popstate', syncViewer);
 })();

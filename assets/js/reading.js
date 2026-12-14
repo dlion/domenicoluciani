@@ -1,40 +1,4 @@
 (function () {
-  const copyText = function (text, done) {
-    if (!text) {
-      if (typeof done === 'function') done(false);
-      return;
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        if (typeof done === 'function') done(true);
-      }).catch(function () {
-        if (typeof done === 'function') done(false);
-      });
-      return;
-    }
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'absolute';
-    textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
-    const selected = document.getSelection && document.getSelection().rangeCount > 0 ? document.getSelection().getRangeAt(0) : null;
-    textarea.select();
-    let successful = false;
-    try {
-      successful = document.execCommand('copy');
-    } catch (err) {
-      successful = false;
-    }
-    document.body.removeChild(textarea);
-    if (selected) {
-      const selection = document.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(selected);
-    }
-    if (typeof done === 'function') done(successful);
-  };
-
   const headings = document.querySelectorAll('.post-content h2, .post-content h3, .post-content h4');
   headings.forEach(function (h) {
     if (!h.textContent.trim()) return;
@@ -52,16 +16,7 @@
 
     h.classList.add('has-anchor');
     h.appendChild(anchor);
-    anchor.addEventListener('click', function (e) {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-      copyText(anchor.href, function (success) {
-        if (!success) return;
-        anchor.setAttribute('aria-label', 'Link copied');
-        setTimeout(function () {
-          anchor.setAttribute('aria-label', anchor.dataset.label);
-        }, 1200);
-      });
-    });
+    bindGardenCopy(anchor, () => anchor.href, 'anchor');
 
     h.addEventListener('click', function (event) {
       if (event.target.closest('.heading-anchor')) return;
@@ -177,25 +132,10 @@
 
     updateCollapsedState(false);
 
-    const resetCopyState = function () {
-      copyButton.dataset.label = 'Copy';
-      copyButton.classList.remove('copied');
-      copyButton.setAttribute('aria-label', 'Copy code');
-    };
-
-    copyButton.addEventListener('click', function () {
-      const codeElement = block.querySelector('.rouge-code pre code') || block.querySelector('.rouge-code pre');
-      if (!codeElement) return;
-      const text = codeElement.innerText;
-      const finish = function (success) {
-        if (!success) return;
-        copyButton.dataset.label = 'Copied';
-        copyButton.classList.add('copied');
-        copyButton.setAttribute('aria-label', 'Code copied');
-        setTimeout(resetCopyState, 1800);
-      };
-      copyText(text, finish);
-    });
+    bindGardenCopy(copyButton, () => {
+      const code = block.querySelector('.rouge-code pre') || highlight.querySelector('pre');
+      return code?.textContent;
+    }, 'code');
 
     toggleButton.addEventListener('click', function () {
       const collapsed = block.classList.contains('is-collapsed');

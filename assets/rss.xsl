@@ -8,7 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <link rel="stylesheet" href="/assets/css/main.css?v=46"/>
         <link rel="stylesheet" href="/assets/css/rss.css"/>
-        <script src="/assets/js/theme.js?v=3" defer="defer"></script>
+        <script>try { document.documentElement.dataset.theme = localStorage.getItem("appearance") || localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}</script>
       </head>
       <body>
         <main class="wrap feed-sheet">

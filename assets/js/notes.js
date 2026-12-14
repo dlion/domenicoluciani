@@ -1,68 +1,11 @@
 (() => {
   const page = document.querySelector('.notes-page');
-  if (!page) return;
+  if (!page?.querySelector(".explore-form")) return;
 
   const notes = Array.from(page.querySelectorAll('.note-item'));
   const monthHeadings = Array.from(page.querySelectorAll('[data-notes-month]'));
-  const form = page.querySelector('#notesExploreForm');
-  const searchInput = page.querySelector('#notesSearch');
-  const moodSelect = page.querySelector('#notesMood');
-  const yearSelect = page.querySelector('#notesYear');
-  const tagSelect = page.querySelector('#notesTag');
-  const clearLink = page.querySelector('#notesClear');
   const randomButton = page.querySelector('#notesRandom');
-  const resultSummary = page.querySelector('#notesResultSummary');
-  const initialSummary = resultSummary?.textContent;
-  const emptyState = page.querySelector('#notesEmpty');
-
-  let visibleNotes = notes.slice();
-  let filterFrame = 0;
-
-  const normalize = (value) => (value || '')
-    .toString()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase();
-  const pluralize = (count, singular) => `${count} ${singular}${count === 1 ? '' : 's'}`;
-
-  const readUrlState = () => {
-    const params = new URLSearchParams(window.location.search);
-    return {
-      q: params.get('q') || '',
-      mood: params.get('mood') || '',
-      year: params.get('year') || '',
-      tag: normalize(params.get('tag') || params.get('t'))
-    };
-  };
-
-  const setControls = (state) => {
-    if (searchInput) searchInput.value = state.q || '';
-    if (moodSelect) moodSelect.value = state.mood || '';
-    if (yearSelect) yearSelect.value = state.year || '';
-    if (tagSelect) {
-      const tag = normalize(state.tag);
-      const exists = Array.from(tagSelect.options).some((option) => option.value === tag);
-      tagSelect.value = exists ? tag : '';
-    }
-  };
-
-  const controlState = () => ({
-    q: normalize(searchInput && searchInput.value),
-    mood: moodSelect ? moodSelect.value : '',
-    year: yearSelect ? yearSelect.value : '',
-    tag: normalize(tagSelect && tagSelect.value)
-  });
-
-  const updateUrl = (state) => {
-    const url = new URL(window.location.href);
-    [['q', state.q], ['mood', state.mood], ['year', state.year], ['tag', state.tag]].forEach(([key, value]) => {
-      if (value) url.searchParams.set(key, value);
-      else url.searchParams.delete(key);
-    });
-    url.searchParams.delete('t');
-    window.history.replaceState(null, '', url);
-  };
+  let visibleNotes;
 
   const updateMonthVisibility = () => {
     monthHeadings.forEach((heading) => {
@@ -76,111 +19,20 @@
     });
   };
 
-  const filterIndex = notes.map(note => ({
-    note,
-    tags: normalize(note.dataset.tags).split(',').filter(Boolean),
-    text: normalize(note.dataset.search)
-  }));
-
-  const applyFilters = (syncUrl = false) => {
-    const state = controlState();
-    visibleNotes = [];
-
-    filterIndex.forEach(({ note, tags, text }) => {
-      const matchesSearch = !state.q || text.includes(state.q);
-      const matchesMood = !state.mood || note.dataset.mood === state.mood;
-      const matchesYear = !state.year || note.dataset.year === state.year;
-      const matchesTag = !state.tag || tags.includes(state.tag);
-      const visible = matchesSearch && matchesMood && matchesYear && matchesTag;
-      note.classList.toggle('is-hidden', !visible);
-      if (visible) visibleNotes.push(note);
-    });
-
+  const { reset } = gardenExplorer(page, notes, randomButton, visible => {
+    visibleNotes = visible;
     updateMonthVisibility();
-    const filtered = Object.values(state).some(Boolean);
-    if (resultSummary) resultSummary.textContent = filtered ? pluralize(visibleNotes.length, 'note') : initialSummary;
-    if (clearLink) clearLink.hidden = !filtered;
-    if (randomButton) randomButton.disabled = !visibleNotes.length;
-    if (emptyState) emptyState.hidden = visibleNotes.length !== 0;
-    if (syncUrl) updateUrl(state);
-  };
-
-  const queueFilter = () => {
-    window.cancelAnimationFrame(filterFrame);
-    filterFrame = window.requestAnimationFrame(() => applyFilters(true));
-  };
-
-  const copyText = async (value) => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(value);
-      return;
-    }
-    const area = document.createElement('textarea');
-    area.value = value;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.select();
-    document.execCommand('copy');
-    area.remove();
-  };
-
-  const state = readUrlState();
-  setControls(state);
-  applyFilters(false);
-
-  if (form) {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      applyFilters(true);
-    });
-    form.addEventListener('input', queueFilter);
-    form.addEventListener('change', () => applyFilters(true));
-  }
-
-  if (clearLink) {
-    clearLink.addEventListener('click', (event) => {
-      event.preventDefault();
-      setControls({ q: '', mood: '', year: '', tag: '' });
-      applyFilters(true);
-      if (searchInput) searchInput.focus();
-    });
-  }
-
-  page.querySelectorAll('.note-tag').forEach((link) => {
-    link.addEventListener('click', (event) => {
-      const url = new URL(link.href);
-      const tag = normalize(url.searchParams.get('tag') || url.searchParams.get('t'));
-      if (!tag || !tagSelect) return;
-      event.preventDefault();
-      tagSelect.value = tag;
-      applyFilters(true);
-      page.querySelector('.explore-panel').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    });
   });
 
-  page.querySelectorAll('[data-copy-note]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const id = button.dataset.copyNote;
-      const original = button.textContent;
-      const url = `${window.location.origin}${window.location.pathname}#${id}`;
-      try {
-        await copyText(url);
-        button.textContent = 'Copied';
-        window.setTimeout(() => { button.textContent = original; }, 1200);
-      } catch (_) {
-        button.textContent = 'Copy failed';
-      }
-    });
+  page.querySelectorAll('[data-copy-note]').forEach(button => {
+    bindGardenCopy(button, () => location.origin + location.pathname + '#' + button.dataset.copyNote);
   });
 
   page.querySelectorAll('.note-connections a[href^="#"]').forEach((link) => {
     link.addEventListener('click', () => {
       const target = document.getElementById(link.getAttribute('href').slice(1));
       if (target && target.classList.contains('is-hidden')) {
-        setControls({ q: '', mood: '', year: '', tag: '' });
-        applyFilters(true);
+        reset();
       }
     });
   });
@@ -201,9 +53,4 @@
     image.decoding = 'async';
   });
 
-  window.addEventListener('popstate', () => {
-    const nextState = readUrlState();
-    setControls(nextState);
-    applyFilters(false);
-  });
 })();

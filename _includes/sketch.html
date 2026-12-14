@@ -1,5 +1,15 @@
 <svg class="sketch" aria-hidden="true" width="56" height="52" viewBox="0 0 64 58" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
 {% case include.name %}
+{% when "sun" %}
+  <path d="M32 15C13 15 14 43 31 43C50 44 51 16 32 15ZM32 3L31 9M46 14L51 8M53 28L61 27M47 43L52 48M32 49L33 56M17 44L12 50M11 30L3 31M16 15L10 9M23 27Q24 22 29 20"/>
+{% when "moon" %}
+  <path d="M36 5C13 4 3 28 16 44C28 59 51 54 56 34C39 42 23 23 36 5ZM48 5Q48 14 40 15Q48 16 49 24Q49 16 57 14Q49 14 48 5ZM17 31Q18 38 24 42"/>
+{% when "menu" %}
+  <path d="M6 13Q28 11 57 12M9 29Q27 27 55 29M6 46Q31 43 56 45"/>
+{% when "close" %}
+  <path d="M12 9Q32 26 52 49M51 8Q34 27 11 49"/>
+{% when "arrow" %}
+  <path d="M3 32Q28 26 59 29M41 12Q51 22 60 29Q50 35 40 46"/>
 {% when "podcast" %}
 <path d="M21 23L22 14C23 1 43 2 42 15L41 25C40 39 19 36 21 23ZM13 23C10 47 48 48 50 23M30 42V51M20 53L40 52M21 16L28 16M21 22L27 22M50 13L55 9M52 18L60 17"/>
 {% when "send" %}

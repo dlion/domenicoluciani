@@ -15,8 +15,8 @@ layout: none
         document.documentElement.dataset.theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       })();
     </script>
-    <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=2' | relative_url }}"></script>
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=38' | relative_url }}">
+    <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=3' | relative_url }}"></script>
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=39' | relative_url }}">
 
     {% assign page_title = page.title | default: site.title %}
     {% if page.url == '/' or page_title == 'Home' %}
@@ -83,7 +83,7 @@ layout: none
       <div class="wrap">
         <div class="header-bar">
           <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
-          <button class="nav-toggle" type="button" aria-label="Toggle navigation" title="Toggle navigation" aria-controls="primary-nav" aria-expanded="false">☰</button>
+          <button class="nav-toggle" type="button" aria-label="Toggle navigation" title="Toggle navigation" aria-controls="primary-nav" aria-expanded="false">{% include sketch.html name="menu" %}{% include sketch.html name="close" %}</button>
         </div>
 
         <nav id="primary-nav" class="site-nav" aria-label="Primary" aria-hidden="false">
@@ -91,10 +91,13 @@ layout: none
           {% for item in site.nav %}
             {% assign fullurl = item.url | relative_url %}
             <a href="{{ fullurl }}"
-               {% if here == item.url or here == fullurl %} aria-current="page"{% endif %}>{{ item.title }}</a>
+               {% if here == item.url or here == fullurl %} aria-current="page"{% elsif item.url == "/" and paginator.page > 1 and content contains 'id="entries"' %} aria-current="location"{% endif %}><span>{{ item.title }}</span></a>
           {% endfor %}
-          <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme"><span aria-hidden="true">●</span></button>
         </nav>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle theme">
+          {% include sketch.html name="sun" %}
+          {% include sketch.html name="moon" %}
+        </button>
       </div>
     </header>
 

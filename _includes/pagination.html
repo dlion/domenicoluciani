@@ -11,39 +11,20 @@
 {% endif %}
 
 {% if page_num and total_pages and total_pages > 1 %}
-<nav class="pagination" role="navigation" aria-label="Pagination">
-  <div class="pagination-inner">
-    {% if prev_path %}
-      <a class="pagination-link pagination-prev" href="{{ prev_path | relative_url }}" rel="prev">
-        <span class="icon" aria-hidden="true">←</span>
-        <span class="label">Newer posts</span>
-      </a>
-    {% else %}
-      <span class="pagination-link pagination-prev is-disabled" aria-disabled="true">
-        <span class="icon" aria-hidden="true">←</span>
-        <span class="label">Newer posts</span>
-      </span>
-    {% endif %}
-
-    <span class="pagination-status" aria-live="polite">
-      <span class="visually-hidden">Currently on</span>
-      <strong class="page">Page {{ page_num }}</strong>
-      <span class="divider" aria-hidden="true">/</span>
-      <span class="total">{{ total_pages }}</span>
-      <span class="visually-hidden">pages</span>
-    </span>
-
-    {% if next_path %}
-      <a class="pagination-link pagination-next" href="{{ next_path | relative_url }}" rel="next">
-        <span class="label">Older posts</span>
-        <span class="icon" aria-hidden="true">→</span>
-      </a>
-    {% else %}
-      <span class="pagination-link pagination-next is-disabled" aria-disabled="true">
-        <span class="label">Older posts</span>
-        <span class="icon" aria-hidden="true">→</span>
-      </span>
-    {% endif %}
-  </div>
+<nav class="pagination" aria-label="Pagination">
+  {% if prev_path %}
+    <a class="pagination-link pagination-prev" href="{{ prev_path | relative_url }}#entries" rel="prev">
+      {% include sketch.html name="arrow" %}<span>Newer<span class="pagination-word"> posts</span></span>
+    </a>
+  {% endif %}
+  <span class="pagination-status">
+    <span class="visually-hidden">Page </span><strong>{{ page_num }}</strong>
+    <span aria-hidden="true"> / </span><span class="visually-hidden"> of </span>{{ total_pages }}
+  </span>
+  {% if next_path %}
+    <a class="pagination-link pagination-next" href="{{ next_path | relative_url }}#entries" rel="next">
+      <span>Older<span class="pagination-word"> posts</span></span>{% include sketch.html name="arrow" %}
+    </a>
+  {% endif %}
 </nav>
 {% endif %}

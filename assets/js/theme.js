@@ -8,6 +8,11 @@
 
   function setThemeColor(finalColor) {
     const meta = document.querySelector('meta[name="theme-color"]');
+    const button = document.getElementById('themeToggle');
+    if (button) {
+      button.title = finalColor === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      button.setAttribute('aria-label', button.title);
+    }
     if (!meta) return true;
     const bg = getCSSValue('--bg');
     if (bg) meta.setAttribute('content', bg);

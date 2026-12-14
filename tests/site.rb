@@ -239,3 +239,11 @@ check(stylesheet.transform(Nokogiri::XML(read('feed.xml'))).xpath('//li').size =
   check(page.at_css('.explore-empty a')['href'] == "/#{section}/", "No reset for #{section}")
   check(page.at_css('script[src*="/explore.js"]'), "Missing shared filters for #{section}")
 end
+
+journal = doc('/stats/')
+rows = journal.css('.stats-table-wrap tbody tr').map { |row| row.css('td').map { |cell| Integer(cell.text) } }
+check(rows.sum { |row| row[1] } == articles.size, 'Yearly original totals differ from archive')
+check(rows.sum { |row| row[2] } == paths.size, 'Yearly bookmark totals differ from archive')
+check(rows.sum { |row| row[4] } == notes.size, 'Yearly note totals differ from archive')
+check(journal.css('.year-output').size == [10, rows.size].min, 'Unexpected history length')
+check(journal.css('.queue-list a').size <= 3, 'Review queue too long')

@@ -1,8 +1,8 @@
 ---
 layout: page
-title: Editorial Dashboard
+title: Garden journal
 sketch: stats
-description: A build-time view of the garden's publishing health, connections, and next editorial actions.
+description: What to revisit, what to connect, and how the archive has grown.
 permalink: /stats/
 sitemap: false
 robots: noindex, nofollow
@@ -30,7 +30,10 @@ extra_css:
   {% endif %}
 {% endfor %}
 
-{% assign total_posts = posts | size %}
+{% assign articles = original_posts | where: 'layout', 'post' %}
+{% assign pages = original_posts | where: 'layout', 'page' %}
+{% assign unlinked = empty_array %}
+{% assign word_counts = empty_array %}
 {% assign original_count = original_posts | size %}
 {% assign bookmark_count = bookmark_posts | size %}
 {% assign now_ts = 'now' | date: '%s' | plus: 0 %}
@@ -41,7 +44,6 @@ extra_css:
 {% assign boundary_24 = current_month_index | minus: 24 %}
 {% assign recent_year_boundary = now_year | minus: 2 %}
 
-{% assign original_words = 0 %}
 {% assign words_short = 0 %}
 {% assign words_medium = 0 %}
 {% assign words_long = 0 %}
@@ -50,7 +52,7 @@ extra_css:
 {% assign posts_with_headings = 0 %}
 {% assign posts_with_images = 0 %}
 {% assign connected_posts = 0 %}
-{% assign isolated_posts = 0 %}
+
 {% assign original_last_12m = 0 %}
 {% assign original_prev_12m = 0 %}
 {% assign missing_covers = 0 %}
@@ -64,13 +66,13 @@ extra_css:
 {% assign links_to_someday = 0 %}
 {% assign total_internal_links = 0 %}
 {% assign total_external_links = 0 %}
-{% assign code_languages_pipe = '|' %}
+{% assign languages = empty_array %}
 {% assign longest_original_words = 0 %}
 {% assign longest_original = nil %}
 
 {% for post in original_posts %}
   {% assign visible_words = post.content | strip_html | number_of_words %}
-  {% assign original_words = original_words | plus: visible_words %}
+  {% assign word_counts = word_counts | push: visible_words %}
 
   {% if visible_words < 800 %}
     {% assign words_short = words_short | plus: 1 %}
@@ -85,9 +87,8 @@ extra_css:
     {% assign longest_original = post %}
   {% endif %}
 
-  {% assign has_code = false %}
   {% if post.content contains 'highlighter-rouge' or post.content contains 'language-' or post.content contains '<pre' %}
-    {% assign has_code = true %}
+
     {% assign posts_with_code = posts_with_code | plus: 1 %}
   {% endif %}
   {% if post.content contains 'language-mermaid' %}
@@ -97,10 +98,7 @@ extra_css:
   {% for language_chunk in language_chunks offset: 1 %}
     {% assign language_name = language_chunk | split: '"' | first | split: ' ' | first | downcase %}
     {% if language_name != '' and language_name != 'mermaid' %}
-      {% assign language_key = '|' | append: language_name | append: '|' %}
-      {% unless code_languages_pipe contains language_key %}
-        {% assign code_languages_pipe = code_languages_pipe | append: language_name | append: '|' %}
-      {% endunless %}
+      {% assign languages = languages | push: language_name %}
     {% endif %}
   {% endfor %}
   {% if post.content contains '<h2' or post.content contains '<h3' or post.content contains '<h4' %}
@@ -121,7 +119,7 @@ extra_css:
   {% if internal_links > 0 %}
     {% assign connected_posts = connected_posts | plus: 1 %}
   {% else %}
-    {% assign isolated_posts = isolated_posts | plus: 1 %}
+    {% assign unlinked = unlinked | push: post %}
   {% endif %}
 
   {% assign chunks = post.content | split: 'href="/notes' %}
@@ -170,33 +168,17 @@ extra_css:
   {% endif %}
 {% endfor %}
 
-{% assign code_language_names = code_languages_pipe | remove_first: '|' | split: '|' %}
-{% assign code_unique_languages = 0 %}
-{% for language_name in code_language_names %}
-  {% if language_name != '' %}{% assign code_unique_languages = code_unique_languages | plus: 1 %}{% endif %}
-{% endfor %}
+{% assign language_groups = languages | group_by_exp: 'lang', 'lang' %}
 
 {% if original_count > 0 %}
   {% assign connected_pct = connected_posts | times: 100.0 | divided_by: original_count %}
-  {% assign avg_original_words = original_words | times: 1.0 | divided_by: original_count %}
+
   {% assign sorted_original_asc = original_posts | sort: 'date' %}
   {% assign first_original = sorted_original_asc | first %}
   {% assign latest_original = sorted_original_asc | last %}
-  {% assign latest_original_ts = latest_original.date | date: '%s' | plus: 0 %}
-  {% assign days_since_original = now_ts | minus: latest_original_ts | divided_by: 86400 %}
-  {% assign months_since_original = days_since_original | times: 1.0 | divided_by: 30 | round %}
-  {% assign years_since_original = days_since_original | times: 1.0 | divided_by: 365 | round: 1 %}
 {% else %}
   {% assign connected_pct = 0 %}
-  {% assign avg_original_words = 0 %}
-  {% assign days_since_original = 0 %}
-{% endif %}
 
-{% if original_prev_12m > 0 %}
-  {% assign original_delta = original_last_12m | minus: original_prev_12m %}
-  {% assign original_delta_pct = original_delta | times: 100.0 | divided_by: original_prev_12m %}
-{% else %}
-  {% assign original_delta_pct = 0 %}
 {% endif %}
 
 {% assign avg_gap_days = 0 %}
@@ -296,7 +278,7 @@ extra_css:
     {% assign score = 0 %}
     {% assign post_ts = post.date | date: '%s' | plus: 0 %}
     {% assign age_days = now_ts | minus: post_ts | divided_by: 86400 %}
-    {% assign visible_words = post.content | strip_html | number_of_words %}
+    {% assign visible_words = word_counts[forloop.index0] %}
     {% assign flag_old = 0 %}
     {% assign flag_long = 0 %}
     {% assign flag_code = 0 %}
@@ -309,15 +291,12 @@ extra_css:
       {% assign score = score | plus: 1 %}{% assign flag_code = 1 %}
     {% endif %}
     {% unless post.updated %}{% assign score = score | plus: 1 %}{% assign flag_unupdated = 1 %}{% endunless %}
-    {% assign relative_links = post.content | split: 'href="/' | size | minus: 1 %}
-    {% assign absolute_links = post.content | split: 'href="https://domenicoluciani.com/' | size | minus: 1 %}
-    {% assign internal_links = relative_links | plus: absolute_links %}
-    {% if internal_links == 0 %}{% assign score = score | plus: 1 %}{% assign flag_unlinked = 1 %}{% endif %}
+    {% if unlinked contains post %}{% assign score = score | plus: 1 %}{% assign flag_unlinked = 1 %}{% endif %}
     {% if post.layout == 'post' %}
       {% unless post.cover or post.image %}{% assign score = score | plus: 1 %}{% assign flag_cover = 1 %}{% endunless %}
     {% endif %}
     {% assign sort_score = score | times: 1000000 | plus: age_days | plus: 100000000 %}
-    {{ sort_score }}::{{ post.url }}::{{ post.title | replace: '::', '-' }}::{{ score }}::{{ age_days }}::{{ visible_words }}::{{ flag_old }}::{{ flag_long }}::{{ flag_code }}::{{ flag_unupdated }}::{{ flag_unlinked }}::{{ flag_cover }}|~|
+    {{- sort_score }}::{{ post.url }}::{{ post.title | replace: '::', '-' }}::{{ score }}::{{ age_days }}::{{ visible_words }}::{{ flag_old }}::{{ flag_long }}::{{ flag_code }}::{{ flag_unupdated }}::{{ flag_unlinked }}::{{ flag_cover }}|~|
   {% endfor %}
 {% endcapture %}
 {% assign refresh_records_sorted = refresh_records | split: '|~|' | sort | reverse %}
@@ -336,8 +315,7 @@ extra_css:
   {% assign now_latest_entry = now_sorted | last %}
   {% assign now_latest_ts = now_latest_entry.date | date: '%s' | plus: 0 %}
   {% assign now_age_days = now_ts | minus: now_latest_ts | divided_by: 86400 %}
-  {% assign now_age_months = now_age_days | times: 1.0 | divided_by: 30 | round %}
-  {% assign now_age_years = now_age_days | times: 1.0 | divided_by: 365 | round: 1 %}
+
   {% for entry in now_timeline %}
     {% assign entry_ts = entry.date | date: '%s' | plus: 0 %}
     {% assign entry_age = now_ts | minus: entry_ts | divided_by: 86400 %}
@@ -362,8 +340,7 @@ extra_css:
   {% assign photos_latest = photos_sorted | last %}
   {% assign photos_latest_ts = photos_latest.date | date: '%s' | plus: 0 %}
   {% assign photos_age_days = now_ts | minus: photos_latest_ts | divided_by: 86400 %}
-  {% assign photos_age_months = photos_age_days | times: 1.0 | divided_by: 30 | round %}
-  {% assign photos_age_years = photos_age_days | times: 1.0 | divided_by: 365 | round: 1 %}
+
   {% for photo in photos %}
     {% assign photo_ts = photo.date | date: '%s' | plus: 0 %}
     {% assign photo_age = now_ts | minus: photo_ts | divided_by: 86400 %}
@@ -440,8 +417,7 @@ extra_css:
   {% assign notes_latest = notes_sorted | last %}
   {% assign notes_latest_ts = notes_latest.date | date: '%s' | plus: 0 %}
   {% assign notes_age_days = now_ts | minus: notes_latest_ts | divided_by: 86400 %}
-  {% assign notes_age_months = notes_age_days | times: 1.0 | divided_by: 30 | round %}
-  {% assign notes_age_years = notes_age_days | times: 1.0 | divided_by: 365 | round: 1 %}
+
   {% for note in notes %}
     {% assign note_ts = note.date | date: '%s' | plus: 0 %}
     {% assign note_age = now_ts | minus: note_ts | divided_by: 86400 %}
@@ -499,8 +475,7 @@ extra_css:
   {% assign bookmark_latest = bookmarks_sorted | last %}
   {% assign bookmark_latest_ts = bookmark_latest.date | date: '%s' | plus: 0 %}
   {% assign bookmark_age_days = now_ts | minus: bookmark_latest_ts | divided_by: 86400 %}
-  {% assign bookmark_age_months = bookmark_age_days | times: 1.0 | divided_by: 30 | round %}
-  {% assign bookmark_age_years = bookmark_age_days | times: 1.0 | divided_by: 365 | round: 1 %}
+
   {% for post in bookmark_posts %}
     {% assign link_chunks = post.content | split: 'href=' %}
     {% assign links_in_post = link_chunks | size | minus: 1 %}
@@ -532,91 +507,117 @@ extra_css:
 {% if photos_first %}{% assign candidate_year = photos_first.date | date: '%Y' | plus: 0 %}{% if candidate_year < history_first_year %}{% assign history_first_year = candidate_year %}{% endif %}{% endif %}
 {% if notes_first %}{% assign candidate_year = notes_first.date | date: '%Y' | plus: 0 %}{% if candidate_year < history_first_year %}{% assign history_first_year = candidate_year %}{% endif %}{% endif %}
 {% if now_first_entry %}{% assign candidate_year = now_first_entry.date | date: '%Y' | plus: 0 %}{% if candidate_year < history_first_year %}{% assign history_first_year = candidate_year %}{% endif %}{% endif %}
+{% comment %}Reuse the same yearly totals for the graph and its accessible table.{% endcomment %}
+{% assign history = empty_array %}
 {% assign max_year_activity = 1 %}
 {% for history_year in (history_first_year..now_year) %}
-  {% assign year_originals = 0 %}{% assign year_bookmarks = 0 %}{% assign year_photos = 0 %}{% assign year_notes = 0 %}{% assign year_now = 0 %}
-  {% for post in original_posts %}{% assign item_year = post.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_originals = year_originals | plus: 1 %}{% endif %}{% endfor %}
+  {% assign year_words = 0 %}{% assign year_originals = 0 %}{% assign year_bookmarks = 0 %}{% assign year_photos = 0 %}{% assign year_notes = 0 %}{% assign year_now = 0 %}
+  {% for post in original_posts %}{% assign item_year = post.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_originals = year_originals | plus: 1 %}{% assign year_words = year_words | plus: word_counts[forloop.index0] %}{% endif %}{% endfor %}
   {% for post in bookmark_posts %}{% assign item_year = post.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_bookmarks = year_bookmarks | plus: 1 %}{% endif %}{% endfor %}
   {% for photo in photos %}{% assign item_year = photo.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_photos = year_photos | plus: 1 %}{% endif %}{% endfor %}
   {% for note in notes %}{% assign item_year = note.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_notes = year_notes | plus: 1 %}{% endif %}{% endfor %}
   {% for entry in now_timeline %}{% assign item_year = entry.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_now = year_now | plus: 1 %}{% endif %}{% endfor %}
+  {% capture row %}{{ history_year }},{{ year_originals }},{{ year_bookmarks }},{{ year_photos }},{{ year_notes }},{{ year_now }},{{ year_words }}{% endcapture %}
+  {% assign history = history | push: row %}
   {% assign year_activity = year_originals | plus: year_bookmarks | plus: year_photos | plus: year_notes | plus: year_now %}
   {% if year_activity > max_year_activity %}{% assign max_year_activity = year_activity %}{% endif %}
 {% endfor %}
 
-{% comment %}Latest activity across first-class garden sections.{% endcomment %}
-{% assign latest_activity_ts = latest_original_ts | default: 0 %}
-{% assign latest_activity_label = 'Original writing' %}
-{% assign latest_activity_date = latest_original.date %}
-{% assign latest_activity_url = latest_original.url %}
-{% if now_latest_ts and now_latest_ts > latest_activity_ts %}
-  {% assign latest_activity_ts = now_latest_ts %}{% assign latest_activity_label = '/now' %}{% assign latest_activity_date = now_latest_entry.date %}{% assign latest_activity_url = '/now/' %}
-{% endif %}
-{% if notes_latest_ts and notes_latest_ts > latest_activity_ts %}
-  {% assign latest_activity_ts = notes_latest_ts %}{% assign latest_activity_label = '/notes' %}{% assign latest_activity_date = notes_latest.date %}{% assign latest_activity_url = '/notes/' %}
-{% endif %}
-{% if photos_latest_ts and photos_latest_ts > latest_activity_ts %}
-  {% assign latest_activity_ts = photos_latest_ts %}{% assign latest_activity_label = '/photos' %}{% assign latest_activity_date = photos_latest.date %}{% assign latest_activity_url = '/photos/' %}
-{% endif %}
-{% if bookmark_latest_ts and bookmark_latest_ts > latest_activity_ts %}
-  {% assign latest_activity_ts = bookmark_latest_ts %}{% assign latest_activity_label = '/bookmarks' %}{% assign latest_activity_date = bookmark_latest.date %}{% assign latest_activity_url = '/bookmarks/' %}
-{% endif %}
-{% assign latest_activity_days = now_ts | minus: latest_activity_ts | divided_by: 86400 %}
-{% assign latest_activity_months = latest_activity_days | times: 1.0 | divided_by: 30 | round %}
-{% assign latest_activity_years = latest_activity_days | times: 1.0 | divided_by: 365 | round: 1 %}
-
-<div class="stats-intro">
-  <p class="stats-eyebrow">Private editorial cockpit</p>
-  <p>This page is generated from the repository during every Jekyll build. It separates original writing from bookmark digests and turns the archive into concrete editorial actions.</p>
-  <p class="stats-method"><strong>Method:</strong> word counts are estimates from rendered text after HTML is removed; code produced by syntax highlighting may still affect them. Updated {{ 'now' | date: '%d %b %Y' }}.</p>
+<div class="stats-intro" id="current-state">
+  <p>As of {{ site.time | date: '%d %b %Y' }} · <strong>{{ articles.size }} articles</strong>, {{ pages.size }} pages and {{ bookmark_count }} bookmark collections.</p>
+  {% if latest_original %}<p>Latest writing · <a href="{{ latest_original.url | relative_url }}">{{ latest_original.title | escape }}</a> · {{ latest_original.date | date: '%d %b %Y' }}</p>{% endif %}
+  <nav aria-label="Journal sections">
+    <a href="#editorial-queue">Review</a>
+    <a href="#publishing-history">History</a>
+    <a href="#content-shape">Writing</a>
+    <a href="#connectivity">Links</a>
+    <a href="#garden-activity">Activity</a>
+  </nav>
 </div>
 
-<section class="stats-section" aria-labelledby="current-state">
-  <div class="stats-section-heading">
-    <div><p class="stats-kicker">At a glance</p><h2 id="current-state">Current state</h2></div>
-    <span class="stats-status stats-status--neutral">{{ total_posts }} archive entries</span>
+<section class="stats-section" aria-labelledby="editorial-queue">
+  <div class="stats-section-heading"><div><h2 id="editorial-queue">{% include section-title.html title="Review" %}</h2></div></div>
+
+  <article class="queue-card">
+    <div class="queue-heading"><p>Check examples and links first. Each reason adds one point. Ties go to the oldest entry.</p></div>
+    <ol class="queue-list">
+      {% assign shown_refresh = 0 %}
+      {% for record in refresh_records_sorted %}
+        {% if shown_refresh < 3 and record contains '::' %}
+          {% assign cols = record | strip | split: '::' %}
+          {% assign score = cols[3] | plus: 0 %}
+          {% if score >= 3 %}
+            {% assign age_days = cols[4] | plus: 0 %}{% assign age_years = age_days | times: 1.0 | divided_by: 365 %}
+            <li>
+              <div><a href="{{ cols[1] | relative_url }}">{{ cols[2] }}</a><span class="queue-meta">{{ cols[5] }} words · {{ age_years | round: 1 }} years old</span></div>
+              <div class="reason-list"><strong>{{ score }}/6</strong>{% if cols[6] == '1' %}<span>2+ years</span>{% endif %}{% if cols[7] == '1' %}<span>1,200+ words</span>{% endif %}{% if cols[8] == '1' %}<span>code</span>{% endif %}{% if cols[9] == '1' %}<span>no update date</span>{% endif %}{% if cols[10] == '1' %}<span>unlinked</span>{% endif %}{% if cols[11] == '1' %}<span>no cover</span>{% endif %}</div>
+            </li>
+            {% assign shown_refresh = shown_refresh | plus: 1 %}
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+      {% if shown_refresh == 0 %}<li>No candidate scores three or more points.</li>{% endif %}
+    </ol>
+  </article>
+
+  {% assign field_gaps = missing_covers | plus: missing_tags | plus: missing_descriptions %}
+  <details class="stats-details"><summary>{{ unlinked.size }} entries without internal links · {{ field_gaps }} missing fields</summary>
+  <div class="stats-grid stats-grid--two stats-grid--queues">
+    <article class="queue-card">
+      <div class="queue-heading"><div><h3>Connect next</h3><p>Latest entries without an internal link. Add one where it helps the reader.</p></div><span>{{ unlinked.size }}</span></div>
+      <ul class="compact-list">
+        {% for post in unlinked limit: 10 %}
+          <li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a><span>{{ post.date | date: '%Y' }}</span></li>
+        {% else %}
+          <li>Every original entry has an internal site link.</li>
+        {% endfor %}
+      </ul>
+    </article>
+    <article class="queue-card">
+      <div class="queue-heading"><div><h3>Metadata fixes</h3><p>Missing descriptions, tags and article covers.</p></div><span>{{ missing_covers | plus: missing_descriptions | plus: missing_tags }}</span></div>
+      <ul class="compact-list">
+        {% assign shown_metadata = 0 %}
+        {% for post in original_posts %}
+          {% if shown_metadata >= 10 %}{% break %}{% endif %}
+            {% assign needs_metadata = false %}
+            {% if post.layout == 'post' %}{% unless post.cover or post.image %}{% assign needs_metadata = true %}{% endunless %}{% endif %}
+            {% if post.description == nil or post.description == '' %}{% assign needs_metadata = true %}{% endif %}
+            {% if post.tags == empty or post.tags.size == 0 %}{% assign needs_metadata = true %}{% endif %}
+            {% if needs_metadata %}
+              <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a><span>{% if post.layout == 'post' %}{% unless post.cover or post.image %}cover {% endunless %}{% endif %}{% if post.description == nil or post.description == '' %}description {% endif %}{% if post.tags == empty or post.tags.size == 0 %}tags{% endif %}</span></li>
+              {% assign shown_metadata = shown_metadata | plus: 1 %}
+            {% endif %}
+        {% endfor %}
+        {% if shown_metadata == 0 %}<li>No metadata gaps found.</li>{% endif %}
+      </ul>
+    </article>
   </div>
 
-  <div class="stats-grid stats-grid--hero">
-    <article class="stat-card stat-card--accent">
-      <p class="stat-label">Original articles</p>
-      <p class="stat-value">{{ original_count }}</p>
-      <p class="stat-note">{{ bookmark_count }} bookmark digests kept separate</p>
-    </article>
-    <article class="stat-card">
-      <p class="stat-label">Latest original</p>
-      <p class="stat-value">{{ days_since_original }}<span> day{% unless days_since_original == 1 %}s{% endunless %}</span></p>
-      {% if latest_original %}<p class="stat-note">{% if months_since_original == 0 %}&lt;1 month ago{% else %}~{{ months_since_original }} month{% unless months_since_original == 1 %}s{% endunless %} ago{% endif %}{% if days_since_original >= 365 %} · ~{{ years_since_original }} year{% unless years_since_original == 1 %}s{% endunless %} ago{% endif %} · <a href="{{ latest_original.url | relative_url }}">{{ latest_original.title }}</a></p>{% endif %}
-    </article>
-    <article class="stat-card">
-      <p class="stat-label">Trailing 12 months</p>
-      <p class="stat-value">{{ original_last_12m }}<span> articles</span></p>
-      <p class="stat-note">Previous period: {{ original_prev_12m }} · {{ original_delta_pct | round: 1 }}% change</p>
-    </article>
-    <article class="stat-card">
-      <p class="stat-label">Estimated visible words</p>
-      <p class="stat-value">{{ original_words | divided_by: 1000.0 | round: 1 }}k</p>
-      <p class="stat-note">Original writing only · {{ avg_original_words | round }} average</p>
-    </article>
-    <article class="stat-card {% if connected_pct < 50 %}stat-card--warn{% endif %}">
-      <p class="stat-label">Articles linking internally</p>
-      <p class="stat-value">{{ connected_pct | round: 1 }}%</p>
-      <div class="stat-progress" role="img" aria-label="{{ connected_posts }} of {{ original_count }} original articles contain an internal link"><span style="width: {{ connected_pct | at_most: 100 }}%"></span></div>
-      <p class="stat-note">{{ connected_posts }} of {{ original_count }} link to another article or site page</p>
-    </article>
-    <article class="stat-card">
-      <p class="stat-label">Latest garden activity</p>
-      <p class="stat-value stat-value--text"><a href="{{ latest_activity_url | relative_url }}">{{ latest_activity_label }}</a></p>
-      <p class="stat-note">{{ latest_activity_date | date: '%d %b %Y' }} · {{ latest_activity_days }} day{% unless latest_activity_days == 1 %}s{% endunless %} ago · {% if latest_activity_months == 0 %}&lt;1 month ago{% else %}~{{ latest_activity_months }} month{% unless latest_activity_months == 1 %}s{% endunless %} ago{% endif %}{% if latest_activity_days >= 365 %} · ~{{ latest_activity_years }} year{% unless latest_activity_years == 1 %}s{% endunless %} ago{% endif %}</p>
-    </article>
-  </div>
+  </details>
+  <details class="stats-details">
+    <summary>Taxonomy maintenance</summary>
+    <div class="taxonomy-summary">
+      <p><strong>Original writing:</strong> {{ original_unique_tags }} normalized tags; {{ original_single_use_tags }} used once.</p>
+      <p><strong>Photos:</strong> {{ photo_unique_tags }} normalized tags; {{ photo_single_use_tags }} used once ({{ photo_single_use_pct | round: 1 }}%).</p>
+      <p><strong>Notes:</strong> {{ notes_unique_tags }} normalized tags; {{ notes_single_use_tags }} used once.</p>
+      {% if note_variant_count > 0 %}
+        <p><strong>Possible note-tag variants:</strong>
+          {% assign shown_variants = 0 %}
+          {% for record in note_variant_records %}
+            {% if record contains '::' %}{% assign cols = record | strip | split: '::' %}{% if shown_variants > 0 %} · {% endif %}<code>{{ cols[0] }}</code> / <code>{{ cols[1] }}</code>{% assign shown_variants = shown_variants | plus: 1 %}{% endif %}
+          {% endfor %}
+        </p>
+      {% endif %}
+    </div>
+  </details>
 </section>
 
 <section class="stats-section" aria-labelledby="publishing-history">
   <div class="stats-section-heading">
-    <div><p class="stats-kicker">Movement</p><h2 id="publishing-history">Garden history</h2></div>
-    <span class="stats-status stats-status--neutral">Original gap avg {{ avg_gap_days | round: 1 }} days</span>
+    <div><h2 id="publishing-history">{% include section-title.html title="Garden history" %}</h2></div>
+    <span class="stats-status stats-status--neutral">{{ original_last_12m }} entries in 12 months · {{ original_prev_12m }} in the prior 12</span>
   </div>
+  <p class="stats-method">Average gap between entries · {{ avg_gap_days | round: 1 }} days. Longest gap · {{ max_gap_days }} days.</p>
   <div class="chart-card">
     <div class="chart-legend" aria-hidden="true">
       <span><i class="legend-original"></i>Originals</span>
@@ -626,15 +627,16 @@ extra_css:
       <span><i class="legend-now"></i>/now</span>
     </div>
     <div class="year-chart" role="img" aria-label="Yearly activity across original articles, bookmark digests, photos, notes, and now updates">
-      {% for year_offset in (0..9) %}
-        {% assign history_year = now_year | minus: year_offset %}
-        {% if history_year >= history_first_year %}
-        {% assign year_originals = 0 %}{% assign year_bookmarks = 0 %}{% assign year_photos = 0 %}{% assign year_notes = 0 %}{% assign year_now = 0 %}{% assign year_words = 0 %}
-        {% for post in original_posts %}{% assign item_year = post.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_originals = year_originals | plus: 1 %}{% assign post_words = post.content | strip_html | number_of_words %}{% assign year_words = year_words | plus: post_words %}{% endif %}{% endfor %}
-        {% for post in bookmark_posts %}{% assign item_year = post.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_bookmarks = year_bookmarks | plus: 1 %}{% endif %}{% endfor %}
-        {% for photo in photos %}{% assign item_year = photo.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_photos = year_photos | plus: 1 %}{% endif %}{% endfor %}
-        {% for note in notes %}{% assign item_year = note.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_notes = year_notes | plus: 1 %}{% endif %}{% endfor %}
-        {% for entry in now_timeline %}{% assign item_year = entry.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_now = year_now | plus: 1 %}{% endif %}{% endfor %}
+      {% assign newest_first = history | reverse %}
+      {% for row in newest_first limit: 10 %}
+        {% assign counts = row | split: ',' %}
+        {% assign history_year = counts[0] %}
+        {% assign year_originals = counts[1] | plus: 0 %}
+        {% assign year_bookmarks = counts[2] | plus: 0 %}
+        {% assign year_photos = counts[3] | plus: 0 %}
+        {% assign year_notes = counts[4] | plus: 0 %}
+        {% assign year_now = counts[5] | plus: 0 %}
+        {% assign year_words = counts[6] | plus: 0 %}
         {% assign original_width = year_originals | times: 100.0 | divided_by: max_year_activity %}
         {% assign bookmark_width = year_bookmarks | times: 100.0 | divided_by: max_year_activity %}
         {% assign photo_width = year_photos | times: 100.0 | divided_by: max_year_activity %}
@@ -653,7 +655,6 @@ extra_css:
             <span class="year-words">{{ year_words | divided_by: 1000.0 | round: 1 }}k words</span>
           </div>
         </div>
-        {% endif %}
       {% endfor %}
     </div>
   </div>
@@ -663,14 +664,9 @@ extra_css:
       <table>
         <thead><tr><th>Year</th><th>Originals</th><th>Bookmarks</th><th>Photos</th><th>Notes</th><th>/now</th><th>Estimated original words</th></tr></thead>
         <tbody>
-        {% for history_year in (history_first_year..now_year) reversed %}
-          {% assign year_originals = 0 %}{% assign year_bookmarks = 0 %}{% assign year_photos = 0 %}{% assign year_notes = 0 %}{% assign year_now = 0 %}{% assign year_words = 0 %}
-          {% for post in original_posts %}{% assign item_year = post.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_originals = year_originals | plus: 1 %}{% assign post_words = post.content | strip_html | number_of_words %}{% assign year_words = year_words | plus: post_words %}{% endif %}{% endfor %}
-          {% for post in bookmark_posts %}{% assign item_year = post.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_bookmarks = year_bookmarks | plus: 1 %}{% endif %}{% endfor %}
-          {% for photo in photos %}{% assign item_year = photo.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_photos = year_photos | plus: 1 %}{% endif %}{% endfor %}
-          {% for note in notes %}{% assign item_year = note.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_notes = year_notes | plus: 1 %}{% endif %}{% endfor %}
-          {% for entry in now_timeline %}{% assign item_year = entry.date | date: '%Y' | plus: 0 %}{% if item_year == history_year %}{% assign year_now = year_now | plus: 1 %}{% endif %}{% endfor %}
-          <tr><td>{{ history_year }}</td><td>{{ year_originals }}</td><td>{{ year_bookmarks }}</td><td>{{ year_photos }}</td><td>{{ year_notes }}</td><td>{{ year_now }}</td><td>{{ year_words }}</td></tr>
+        {% for row in newest_first %}
+          {% assign counts = row | split: ',' %}
+          <tr>{% for value in counts %}<td>{{ value }}</td>{% endfor %}</tr>
         {% endfor %}
         </tbody>
       </table>
@@ -679,7 +675,7 @@ extra_css:
 </section>
 
 <section class="stats-section" aria-labelledby="content-shape">
-  <div class="stats-section-heading"><div><p class="stats-kicker">Depth and mix</p><h2 id="content-shape">Content shape</h2></div></div>
+  <div class="stats-section-heading"><div><h2 id="content-shape">{% include section-title.html title="Writing" %}</h2></div></div>
   {% if original_count > 0 %}
     {% assign short_pct = words_short | times: 100.0 | divided_by: original_count %}
     {% assign medium_pct = words_medium | times: 100.0 | divided_by: original_count %}
@@ -706,24 +702,11 @@ extra_css:
         <p><span>Inline images</span><strong>{{ posts_with_images }}</strong></p>
         <p><span>Updated after publishing</span><strong>{{ updated_posts }}</strong></p>
       </div>
-      {% if code_unique_languages > 0 %}
-      <div class="code-language-list" aria-label="Languages detected in original article code blocks">
-        {% for language_name in code_language_names %}
-          {% if language_name != '' %}
-            {% assign language_blocks = 0 %}
-            {% assign language_space_needle = 'class="language-' | append: language_name | append: ' ' %}
-            {% assign language_quote_needle = 'class="language-' | append: language_name | append: '"' %}
-            {% for post in original_posts %}
-              {% assign chunks = post.content | split: language_space_needle %}
-              {% assign language_blocks = language_blocks | plus: chunks.size | minus: 1 %}
-              {% assign chunks = post.content | split: language_quote_needle %}
-              {% assign language_blocks = language_blocks | plus: chunks.size | minus: 1 %}
-            {% endfor %}
-            <span><code>{{ language_name }}</code> {{ language_blocks }}</span>
-          {% endif %}
+      <div class="code-language-list" aria-label="Code samples by language">
+        {% for group in language_groups %}
+          <span><code>{{ group.name | escape }}</code> {{ group.items.size }}</span>
         {% endfor %}
       </div>
-      {% endif %}
     </article>
   </div>
   <article class="panel-card panel-card--wide">
@@ -749,7 +732,7 @@ extra_css:
 <section class="stats-section" aria-labelledby="connectivity">
   {% assign cross_section_links = links_to_notes | plus: links_to_now | plus: links_to_photos | plus: links_to_bookmarks | plus: links_to_someday %}
   <div class="stats-section-heading">
-    <div><p class="stats-kicker">Knowledge graph</p><h2 id="connectivity">Garden connectivity</h2></div>
+    <div><h2 id="connectivity">{% include section-title.html title="Connections" %}</h2></div>
     <span class="stats-status {% if connected_pct < 50 %}stats-status--warn{% else %}stats-status--good{% endif %}">{{ connected_pct | round: 1 }}% link internally</span>
   </div>
   <div class="stats-grid stats-grid--two">
@@ -791,31 +774,31 @@ extra_css:
 </section>
 
 <section class="stats-section" aria-labelledby="garden-activity">
-  <div class="stats-section-heading"><div><p class="stats-kicker">Beyond articles</p><h2 id="garden-activity">Garden activity</h2></div></div>
+  <div class="stats-section-heading"><div><h2 id="garden-activity">{% include section-title.html title="Garden activity" %}</h2></div></div>
   <div class="garden-grid">
     <article class="garden-card">
       <div class="garden-card-head"><h3><a href="{{ '/now/' | relative_url }}">/now</a></h3>{% if now_age_days > 180 %}<span class="stats-status stats-status--warn">stale</span>{% else %}<span class="stats-status stats-status--good">active</span>{% endif %}</div>
       <p class="garden-value">{{ now_updates }} <span>updates</span></p>
-      {% if now_updates > 0 %}<p>Latest {{ now_latest_entry.date | date: '%d %b %Y' }} · {{ now_age_days }} day{% unless now_age_days == 1 %}s{% endunless %} ago · {% if now_age_months == 0 %}&lt;1 month ago{% else %}~{{ now_age_months }} month{% unless now_age_months == 1 %}s{% endunless %} ago{% endif %}{% if now_age_days >= 365 %} · ~{{ now_age_years }} year{% unless now_age_years == 1 %}s{% endunless %} ago{% endif %}</p><p class="garden-meta">{{ now_recent_90 }} updates in the last 90 days</p>{% endif %}
+      {% if now_updates > 0 %}<p>Latest {{ now_latest_entry.date | date: '%d %b %Y' }} · {{ now_age_days }} day{% unless now_age_days == 1 %}s{% endunless %} ago</p><p class="garden-meta">{{ now_recent_90 }} updates in the last 90 days</p>{% endif %}
       <p class="garden-meta">Work {{ now_work }} · Personal {{ now_personal }} · Travel {{ now_travels }} · Gaming {{ now_gaming }}</p>
     </article>
     <article class="garden-card">
       <div class="garden-card-head"><h3><a href="{{ '/notes/' | relative_url }}">/notes</a></h3>{% if notes_age_days > 180 %}<span class="stats-status stats-status--warn">stale</span>{% else %}<span class="stats-status stats-status--good">active</span>{% endif %}</div>
       <p class="garden-value">{{ notes_total }} <span>notes</span></p>
-      {% if notes_total > 0 %}<p>Latest {{ notes_latest.date | date: '%d %b %Y' }} · {{ notes_age_days }} day{% unless notes_age_days == 1 %}s{% endunless %} ago · {% if notes_age_months == 0 %}&lt;1 month ago{% else %}~{{ notes_age_months }} month{% unless notes_age_months == 1 %}s{% endunless %} ago{% endif %}{% if notes_age_days >= 365 %} · ~{{ notes_age_years }} year{% unless notes_age_years == 1 %}s{% endunless %} ago{% endif %}</p><p class="garden-meta">{{ notes_recent_90 }} notes in the last 90 days</p>{% endif %}
+      {% if notes_total > 0 %}<p>Latest {{ notes_latest.date | date: '%d %b %Y' }} · {{ notes_age_days }} day{% unless notes_age_days == 1 %}s{% endunless %} ago</p><p class="garden-meta">{{ notes_recent_90 }} notes in the last 90 days</p>{% endif %}
       <p class="garden-meta">{{ notes_unique_moods }} moods · {{ notes_unique_tags }} normalized tags · {{ note_links_to_garden }} links to other sections</p>
     </article>
     <article class="garden-card">
       <div class="garden-card-head"><h3><a href="{{ '/photos/' | relative_url }}">/photos</a></h3>{% if photos_age_days > 180 %}<span class="stats-status stats-status--warn">stale</span>{% else %}<span class="stats-status stats-status--good">active</span>{% endif %}</div>
       <p class="garden-value">{{ photos_total }} <span>photos</span></p>
-      {% if photos_total > 0 %}<p>Latest {{ photos_latest.date | date: '%d %b %Y' }} · {{ photos_age_days }} day{% unless photos_age_days == 1 %}s{% endunless %} ago · {% if photos_age_months == 0 %}&lt;1 month ago{% else %}~{{ photos_age_months }} month{% unless photos_age_months == 1 %}s{% endunless %} ago{% endif %}{% if photos_age_days >= 365 %} · ~{{ photos_age_years }} year{% unless photos_age_years == 1 %}s{% endunless %} ago{% endif %}</p><p class="garden-meta">{{ photos_recent_365 }} photos in the last 365 days</p>{% endif %}
+      {% if photos_total > 0 %}<p>Latest {{ photos_latest.date | date: '%d %b %Y' }} · {{ photos_age_days }} day{% unless photos_age_days == 1 %}s{% endunless %} ago</p><p class="garden-meta">{{ photos_recent_365 }} photos in the last 365 days</p>{% endif %}
       <p class="garden-meta">{{ photo_unique_locations }} locations · top {{ photo_top_location }} ({{ photo_top_location_count }})</p>
       <p class="garden-meta">Busiest year {{ photo_top_year }} ({{ photo_top_year_count }}) · top tag {{ photo_top_tag }} ({{ photo_top_tag_count }})</p>
     </article>
     <article class="garden-card">
       <div class="garden-card-head"><h3><a href="{{ '/bookmarks/' | relative_url }}">/bookmarks</a></h3>{% if bookmark_age_days > 365 %}<span class="stats-status stats-status--neutral">paused</span>{% else %}<span class="stats-status stats-status--good">active</span>{% endif %}</div>
       <p class="garden-value">{{ bookmark_count }} <span>digests</span></p>
-      {% if bookmark_count > 0 %}<p>Latest {{ bookmark_latest.date | date: '%d %b %Y' }} · {{ bookmark_age_days }} day{% unless bookmark_age_days == 1 %}s{% endunless %} ago · {% if bookmark_age_months == 0 %}&lt;1 month ago{% else %}~{{ bookmark_age_months }} month{% unless bookmark_age_months == 1 %}s{% endunless %} ago{% endif %}{% if bookmark_age_days >= 365 %} · ~{{ bookmark_age_years }} year{% unless bookmark_age_years == 1 %}s{% endunless %} ago{% endif %}</p>{% endif %}
+      {% if bookmark_count > 0 %}<p>Latest {{ bookmark_latest.date | date: '%d %b %Y' }} · {{ bookmark_age_days }} day{% unless bookmark_age_days == 1 %}s{% endunless %} ago</p>{% endif %}
       <p class="garden-meta">{{ bookmark_links_total }} links tracked · {{ bookmark_avg_links | round: 1 }} average</p>
     </article>
     <article class="garden-card garden-card--someday">
@@ -827,87 +810,7 @@ extra_css:
   </div>
 </section>
 
-<section class="stats-section" aria-labelledby="editorial-queue">
-  <div class="stats-section-heading"><div><p class="stats-kicker">Next actions</p><h2 id="editorial-queue">Editorial queue</h2></div><span class="stats-status stats-status--warn">prioritized</span></div>
-
-  <article class="queue-card">
-    <div class="queue-heading"><div><h3>Refresh candidates</h3><p>One point each for age, length, code, no update date, no internal link, and a missing cover on <code>layout: post</code>.</p></div></div>
-    <ol class="queue-list">
-      {% assign shown_refresh = 0 %}
-      {% for record in refresh_records_sorted %}
-        {% if shown_refresh < 12 and record contains '::' %}
-          {% assign cols = record | strip | split: '::' %}
-          {% assign score = cols[3] | plus: 0 %}
-          {% if score >= 3 %}
-            {% assign age_days = cols[4] | plus: 0 %}{% assign age_years = age_days | times: 1.0 | divided_by: 365 %}
-            <li>
-              <div><a href="{{ cols[1] | relative_url }}">{{ cols[2] }}</a><span class="queue-meta">{{ cols[5] }} words · {{ age_years | round: 1 }} years</span></div>
-              <div class="reason-list"><strong>{{ score }}/6</strong>{% if cols[6] == '1' %}<span>old</span>{% endif %}{% if cols[7] == '1' %}<span>long</span>{% endif %}{% if cols[8] == '1' %}<span>code</span>{% endif %}{% if cols[9] == '1' %}<span>never updated</span>{% endif %}{% if cols[10] == '1' %}<span>unlinked</span>{% endif %}{% if cols[11] == '1' %}<span>no cover</span>{% endif %}</div>
-            </li>
-            {% assign shown_refresh = shown_refresh | plus: 1 %}
-          {% endif %}
-        {% endif %}
-      {% endfor %}
-      {% if shown_refresh == 0 %}<li>No candidate scores three or more points.</li>{% endif %}
-    </ol>
-  </article>
-
-  <div class="stats-grid stats-grid--two stats-grid--queues">
-    <article class="queue-card">
-      <div class="queue-heading"><div><h3>Connect next</h3><p>Recent original entries without an internal site link.</p></div><span>{{ isolated_posts }}</span></div>
-      <ul class="compact-list">
-        {% assign shown_unlinked = 0 %}
-        {% for post in original_posts %}
-          {% if shown_unlinked < 10 %}
-            {% assign relative_links = post.content | split: 'href="/' | size | minus: 1 %}
-            {% assign absolute_links = post.content | split: 'href="https://domenicoluciani.com/' | size | minus: 1 %}
-            {% assign internal_links = relative_links | plus: absolute_links %}
-            {% if internal_links == 0 %}<li><a href="{{ post.url | relative_url }}">{{ post.title }}</a><span>{{ post.date | date: '%Y' }}</span></li>{% assign shown_unlinked = shown_unlinked | plus: 1 %}{% endif %}
-          {% endif %}
-        {% endfor %}
-        {% if shown_unlinked == 0 %}<li>Every original entry has an internal site link.</li>{% endif %}
-      </ul>
-    </article>
-    <article class="queue-card">
-      <div class="queue-heading"><div><h3>Metadata fixes</h3><p>Descriptions and tags for all originals; covers only for <code>layout: post</code>.</p></div><span>{{ missing_covers | plus: missing_descriptions | plus: missing_tags }}</span></div>
-      <ul class="compact-list">
-        {% assign shown_metadata = 0 %}
-        {% for post in original_posts %}
-          {% if shown_metadata < 10 %}
-            {% assign needs_metadata = false %}
-            {% if post.layout == 'post' %}{% unless post.cover or post.image %}{% assign needs_metadata = true %}{% endunless %}{% endif %}
-            {% if post.description == nil or post.description == '' %}{% assign needs_metadata = true %}{% endif %}
-            {% if post.tags == empty or post.tags.size == 0 %}{% assign needs_metadata = true %}{% endif %}
-            {% if needs_metadata %}
-              <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a><span>{% if post.layout == 'post' %}{% unless post.cover or post.image %}cover {% endunless %}{% endif %}{% if post.description == nil or post.description == '' %}description {% endif %}{% if post.tags == empty or post.tags.size == 0 %}tags{% endif %}</span></li>
-              {% assign shown_metadata = shown_metadata | plus: 1 %}
-            {% endif %}
-          {% endif %}
-        {% endfor %}
-        {% if shown_metadata == 0 %}<li>No metadata gaps found.</li>{% endif %}
-      </ul>
-    </article>
-  </div>
-
-  <details class="stats-details">
-    <summary>Taxonomy maintenance</summary>
-    <div class="taxonomy-summary">
-      <p><strong>Original writing:</strong> {{ original_unique_tags }} normalized tags; {{ original_single_use_tags }} used once.</p>
-      <p><strong>Photos:</strong> {{ photo_unique_tags }} normalized tags; {{ photo_single_use_tags }} used once ({{ photo_single_use_pct | round: 1 }}%).</p>
-      <p><strong>Notes:</strong> {{ notes_unique_tags }} normalized tags; {{ notes_single_use_tags }} used once.</p>
-      {% if note_variant_count > 0 %}
-        <p><strong>Possible note-tag variants:</strong>
-          {% assign shown_variants = 0 %}
-          {% for record in note_variant_records %}
-            {% if record contains '::' %}{% assign cols = record | strip | split: '::' %}{% if shown_variants > 0 %} · {% endif %}<code>{{ cols[0] }}</code> / <code>{{ cols[1] }}</code>{% assign shown_variants = shown_variants | plus: 1 %}{% endif %}
-          {% endfor %}
-        </p>
-      {% endif %}
-    </div>
-  </details>
-</section>
-
 <footer class="stats-footer">
-  <p><strong>Sources:</strong> <code>site.posts</code>, <code>_data/now.yml</code>, <code>_data/notes.yml</code>, <code>_data/photos.yml</code>, and <code>someday.md</code>.</p>
+  <p>Word counts include code. Dates and totals reflect the latest site build.</p>
   <p>This is an editorial aid, not audience analytics. It is hidden from navigation and marked <code>noindex, nofollow</code>, but it is not access-controlled.</p>
 </footer>

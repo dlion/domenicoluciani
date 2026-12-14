@@ -75,7 +75,19 @@ cards.each_with_index do |card, index|
   check(img['src'] != full && img['src'] == variants.dig('480', 'src'), "Full image in grid: #{full}")
   check(img['srcset'].include?(variants.dig('900', 'src')) && img['sizes'], "Missing responsive version: #{full}")
 end
-doc('/now/').css('.timeline-body img').each do |image|
+diary = doc('/now/')
+timeline = YAML.safe_load_file('_data/now.yml', permitted_classes: [Date]).fetch('timeline')
+keys = timeline.map { |item| item.fetch('date').strftime('now-%Y%m%d') }.sort.reverse
+entries = diary.css('.diary-latest, .diary-entry')
+check(keys.uniq == keys && entries.map { |entry| entry['id'] } == keys, 'Missing or misplaced diary entry')
+check(diary.css('.diary-latest').size == 1, 'Expected one latest update')
+entries.each do |entry|
+  check(entry.at_css('.timeline-body') && entry.at_css('time'), "Incomplete diary entry #{entry['id']}")
+  next unless (link = entry.at_css('.diary-photos'))
+  filters = URI.decode_www_form(URI(link['href']).query).to_h
+  check(cards.any? { |c| c['data-tags'].split(',').include?(filters['tag']) && c['data-year'] == filters['year'] }, 'Empty diary gallery')
+end
+diary.css('.timeline-body img').each do |image|
   check(image['loading'] == 'lazy', 'Eager timeline image')
 end
 check(doc('/about/').css('head [href*="leaflet"], script[src*="leaflet"]').empty?, 'Eager map dependency')

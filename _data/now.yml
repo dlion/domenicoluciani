@@ -1,5 +1,6 @@
 timeline:
   - date: 2025-10-04
+    summary: "Five months at Deel"
     body: |-
       ### Work 🧑🏻‍💻
       - I'm working at Deel, as a Senior Software engineer. I've been working there for 5 months now.
@@ -22,6 +23,7 @@ timeline:
       - In a week I will going back to Ireland, visiting it for a few days, I will land in Cork, and then go back to Málaga from Dublin. It's gonna be a quick but intense trip. 🇮🇪
       - During my Christmas holidays I'd like to go to a location where I can feel the christmas spirit, let's see if I find interesting deals. 🎄
   - date: 2025-11-03
+    summary: "From Cork to the Cliffs of Moher"
     body: |-
       ### Travels ✈️
       - From Málaga travelled to Cork, visiting the cliffs of Moher, then to Dublin 🇮🇪
@@ -42,6 +44,7 @@ timeline:
       - I want to get back at writing some articles, I already started with one which I will publish very soon, it's about a specific team ceremony. ⏮️
       - I'm thinking about buying an house here in Málaga, next year I will commit on doing it, I guess it's finally time for me to have a place I can call "home". 🏠
   - date: 2025-12-14
+    summary: "Christmas markets in Copenhagen"
     body: |-
       ### Travels ✈️
       - From Málaga, I travelled to Denmark 🇩🇰.
@@ -64,6 +67,7 @@ timeline:
       ### Personal Life 🪴
       - Today is my best friend's birthday. If you ever read this, Stefano, happy birthday, buddy! 🎂
   - date: 2026-01-03
+    summary: "A winter trip to Germany"
     body: |-
       ### Travels ✈️
       - From Málaga, I travelled to Germany 🇩🇪.
@@ -115,6 +119,8 @@ timeline:
       - I have lots of ideas about how to make Deel better, how to solve some pain points and how to deliver more value to our customers. I'm looking forward to see it happening.
       - I really like the product, I've always been a huge fan of remote work and our product definitely reflect what I want to see in the future: more freedom for everyone.
   - date: 2026-02-04
+    summary: "Chasing the Northern Lights in Iceland"
+    photo_tag: iceland
     body: |-
       ### Travels ✈️
       - From Málaga, I travelled to Iceland 🇮🇸.   
@@ -139,6 +145,7 @@ timeline:
         I've led many initiatives that changed how we develop software at Deel: improving our internal knowledge base, reinforcing best practices, and standardizing ways of working.   
         I still have a lot to do, but I'm really happy with what I've achieved so far. 💪
   - date: 2026-03-19
+    summary: "Back in Palermo"
     body: |-
       ### Travels ✈️
       - From Málaga, I travelled to Palermo, Sicily 🇮🇹.   
@@ -161,6 +168,7 @@ timeline:
         I've led many initiatives that changed how we develop software at Deel: improving our internal knowledge base, reinforcing best practices, and standardizing ways of working.   
         I still have a lot to do, but I'm really happy with what I've achieved so far. 💪
   - date: 2026-04-08
+    summary: "Istanbul and Cappadocia"
     body: |-
       ### Travels ✈️
       - I went to Istanbul and Cappadocia 🇹🇷.
@@ -186,6 +194,7 @@ timeline:
         If I make it into the first 300 people in my company to gain some traction, I might get into the official program with some extra benefits, but to be frank I don't care that much about it.
       - Apparently, lots of changes will be happening this month: teams being split and people getting promotions, but everything is still blurry. It should be clearer next week, when my team lead is back from his well-deserved holiday.
   - date: 2026-05-13
+    summary: "A trip to Mallorca"
     body: |-
       ### Travels ✈️
       - I went to Mallorca 🇪🇸
@@ -230,6 +239,8 @@ timeline:
         The nice part is that I can always go back to my old role, it makes it a fantastic occasion to learn how to be a good manager without having the title (or the salary...), I'm glad tho to have this opportunity, and I'm excited to see what the future will be for me.
       - In a few days I will celebrate 1 year at Deel, I can truly say to be happy to be working in such company. We do lots of cool stuff and I learn a lot, almost every day. I love the product, and I love enabling people working remotely around the planet. Go full-remote! 👩‍💻🧑🏻‍💻
   - date: 2026-06-27
+    summary: "Working from Taghazout"
+    photo_tag: taghazout
     body: |-
       ### Travels ✈️
       - I went to Taghazout, Morocco 🇲🇦. I spent one week there, working from a coworking space 🧑🏻‍💻 during the day and surfing in the evening 🏄🏻‍♂️.   
@@ -250,6 +261,7 @@ timeline:
       - I'm getting more and more into the management side, while still doing a small amount of IC work. I like it: it's challenging, and it involves me in lots of cool stuff I probably wouldn't be involved in if I were just an IC.   
       - Apparently, some people on my team will meet in Thailand in November to work together. Well, I guess it's time to plan a bigger trip and come back to Asia, right? 🙄
   - date: 2026-07-18
+    summary: "Visiting my best friend in Turin"
     body: |-
       ### Travels ✈️
       - I went to Turin, Italy 🇮🇹 visiting my best friend, we went together to the [Future Festival](https://www.kappafuturfestival.it/en), and to the [SOAD](https://www.systemofadown.com/) concert.   
@@ -266,6 +278,7 @@ timeline:
       - I bought a Vespa SuperSport 310. Even tho I live near the city center I felt I needed some way to move around outside the city center, and what's better than a Vespa? I'm looking forward to moving around the area with the breeze in the face and the sun in front of me ☀️
       - Having so many friends around me it's one of the best gift my life gave to me, thank you.
   - date: 2026-08-31
+    summary: "A summer in Andalusia"
     body: |-
       ### Travels ✈️
       - As expected, I stayed in Málaga, but Andalusia is full of wonders, so I've been making the most of them. ☀️
@@ -288,6 +301,7 @@ timeline:
         <img src="/assets/images/about/travels/2026/birthday.jpg" alt="Celebrating my 34th birthday with friends at the beach" loading="lazy">
       </div>
   - date: 2026-09-30
+    summary: "My first time in Kraków"
     body: |-
       ### Travels ✈️
       - As planned, I went to Kraków, Poland 🇵🇱, for the first time.
@@ -309,6 +323,8 @@ timeline:
       - At Deel, we have a yearly budget to meet up with our colleagues, and this year we've decided to work together from Pattaya, Thailand 🇹🇭.
         I'm organising the trip now. I'll probably visit Vietnam 🇻🇳 too, and I'm thinking of spending at least a month in the region. Back to Asia, here we go. ✨
   - date: 2026-10-31
+    summary: "Two weeks in Vietnam"
+    photo_tag: vietnam
     body: |-
       ### Travels ✈️
       - In late October I landed in Hanoi for the start of two weeks in Vietnam 🇻🇳. I spent a couple of days there, then made my way to Ninh Binh and Cat Ba. From Cat Ba I headed south to Ho Chi Minh City and finished the trip on Phu Quoc before heading to Thailand. 🇹🇭

@@ -1,0 +1,42 @@
+{% assign key = include.entry.date | date: 'now-%Y%m%d' %}
+{% capture stamp %}<time datetime="{{ include.entry.date | date: '%Y-%m-%d' }}">{{ include.entry.date | date: '%-d %b' }}{% if include.latest %} {{ include.entry.date | date: '%Y' }}{% endif %}</time>{% endcapture %}
+{% assign headline = include.entry.summary | default: 'Life update' | markdownify | strip_html | strip %}
+{% if include.latest %}
+<section class="diary-latest" id="{{ key }}">
+  <header>{{ stamp }}<h2>{{ headline }}</h2></header>
+{% else %}
+<details class="diary-entry" id="{{ key }}">
+  <summary>{{ stamp }}<span>{{ headline }}</span>{% include sketch.html name="arrow" %}</summary>
+{% endif %}
+  <div class="timeline-body">
+    {% capture prefix %} id="{{ key }}-{% endcapture %}
+    {% assign body = include.entry.body | markdownify | replace: ' id="', prefix %}
+    {% comment %}Decorate only the heading text, preserving the existing Kramdown fragments.{% endcomment %}
+    {% assign topics = 'Travels ✈️|Personal Life 🪴|Work 🧑🏻‍💻|Gaming 🕹️' | split: '|' %}
+    {% assign icons = 'atlas|seedling|career|gaming' | split: '|' %}
+    {% for topic in topics %}
+      {% assign original = topic | prepend: '>' | append: '</h3>' %}
+      {% if body contains original %}
+        {% assign title = topic | split: ' ' | pop | join: ' ' %}
+        {% assign icon = icons[forloop.index0] %}
+        {% capture illustrated %}>{% include section-title.html icon=icon title=title %}</h3>{% endcapture %}
+        {% assign body = body | replace: original, illustrated %}
+      {% endif %}
+    {% endfor %}
+    {% assign sections = body | split: '<h3 ' %}
+    {% include inline-images.html html=sections.first %}
+    {% for section in sections offset:1 %}
+      {% assign heading = section | split: '</h3>' | first %}
+      {% assign attributes = heading | split: '>' | first %}
+      {% assign title_html = heading | remove_first: attributes | remove_first: '>' %}
+      {% assign text = section | split: '</h3>' | last %}
+      <details class="diary-topic" {{ attributes }}{% if forloop.first %} open{% endif %}>
+        <summary><h3>{{ title_html }}</h3></summary>
+        {% include inline-images.html html=text %}
+        {% if include.entry.photo_tag and attributes contains '-travels' %}
+          <a class="diary-photos" href="{{ '/photos/' | relative_url }}?tag={{ include.entry.photo_tag | url_encode }}&amp;year={{ include.entry.date | date: '%Y' }}">{% include sketch.html name="photos" %}See photos from {{ include.entry.photo_tag | capitalize | escape }}</a>
+        {% endif %}
+      </details>
+    {% endfor %}
+  </div>
+{% if include.latest %}</section>{% else %}</details>{% endif %}

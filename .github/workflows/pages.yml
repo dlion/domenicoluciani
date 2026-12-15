@@ -72,6 +72,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4000/ >/dev/null
           NODE_PATH="$RUNNER_TEMP/layout/node_modules" node tests/layout.cjs
+          NODE_PATH="$RUNNER_TEMP/layout/node_modules" node tests/performance.cjs
       # upload-pages-artifact v4 excludes dot directories, including WebFinger.
       - name: Package Pages with .well-known
         run: |

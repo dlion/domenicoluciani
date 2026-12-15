@@ -25,14 +25,15 @@
 
   window.bindGardenCopy = (button, value, mode = 'text') => {
     const label = button.getAttribute('aria-label');
-    const original = button.textContent;
+    const captionNode = button.querySelector('[data-copy-label]') || button;
+    const original = captionNode.textContent;
     const caption = button.dataset.label;
     let timer, attempt = 0;
     function reset() {
       clearTimeout(timer);
       attempt++;
       if (label) button.setAttribute('aria-label', label);
-      if (mode === 'text') button.textContent = original;
+      if (mode === 'text') captionNode.textContent = original;
       if (mode === 'code') button.dataset.label = caption;
       delete button.dataset.feedback;
     }
@@ -45,8 +46,9 @@
       catch { message = 'Copy failed'; }
       if (current !== attempt) return;
       button.dataset.feedback = message;
+      if (button === feed) document.querySelector('[data-feed-fallback]').hidden = message === 'Copied';
       if (label) button.setAttribute('aria-label', message);
-      if (mode === 'text') button.textContent = message;
+      if (mode === 'text') captionNode.textContent = message;
       if (mode === 'code') button.dataset.label = message;
       timer = setTimeout(reset, 1800);
     });
@@ -55,6 +57,7 @@
 
   const feed = document.querySelector('[data-copy-feed]');
   if (feed) {
+    document.querySelector('[data-feed-fallback]').hidden = true;
     feed.hidden = false;
     bindGardenCopy(feed, () => feed.dataset.copyFeed);
   }

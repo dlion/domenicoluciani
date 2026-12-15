@@ -66,12 +66,17 @@ async function run() {
     await copy.click();
     await copy.click();
     assert.equal(await page.evaluate(() => window.copiedText), await copy.getAttribute('data-copy-feed'));
-    await page.getByText('Copy address', { exact: true }).waitFor();
+    await page.getByText('Copy feed URL', { exact: true }).waitFor();
     await page.evaluate(() => {
       navigator.clipboard.writeText = async () => { throw new Error('denied'); };
     });
     await copy.click();
     await page.getByText('Copy failed', { exact: true }).waitFor();
+    assert.ok(await page.locator('[data-feed-fallback]').isVisible());
+    await page.locator('.feed-heading a').click();
+    assert.equal(new URL(page.url()).hash, '#older-entries');
+    await page.locator('.feed-year').last().locator('summary').click();
+    assert.ok(await page.locator('.feed-year a').last().isVisible());
     assert.deepEqual(errors, []);
     console.log(paths.length * 3 + ' layouts, filters, photo history and clipboard passed');
   } finally {

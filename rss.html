@@ -7,19 +7,42 @@ extra_css: [rss]
 hide_progress: true
 ---
 {% assign feed_url = '/feed.xml' | absolute_url %}
+{% assign entries = site.posts | where_exp: 'p', 'p.draft != true' %}
+{% assign recent = entries | slice: 0, site.rss_limit %}
+{% assign older = entries | slice: site.rss_limit, entries.size | default: empty %}
 <section class="feed-sheet">
   <h1 class="ink-title">{% include section-title.html icon="rss" title="Follow by RSS" %}</h1>
-  <p>Get new writing and monthly bookmarks in your feed reader. Paste this address to subscribe.</p>
-  <div class="feed-address">
-    <a href="{{ '/feed.xml' | relative_url }}">{{ feed_url }}</a>
-    <button hidden type="button" aria-live="polite" data-copy-feed="{{ feed_url }}">Copy address</button>
+  <p>Get new writing and monthly bookmarks in your feed reader.</p>
+  <div class="feed-readers">
+    <span>Open in <a href="https://feedly.com/i/subscription/feed/{{ feed_url }}">Feedly</a>, <a href="https://www.inoreader.com/feed/{{ feed_url }}">Inoreader</a> or <a href="https://www.newsblur.com/?url={{ feed_url | url_encode }}">NewsBlur</a></span>
+    <button hidden type="button" aria-live="polite" data-copy-feed="{{ feed_url }}">
+      <svg width="23" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 8Q14 7 21 7L20 21Q14 22 7 21ZM4 16L3 3Q10 2 16 3L16 5"/>
+      </svg>
+      <span data-copy-label>Copy feed URL</span>
+    </button>
   </div>
-  <p class="feed-readers">Open in <a href="https://feedly.com/i/subscription/feed/{{ feed_url }}">Feedly</a>, <a href="https://www.inoreader.com/feed/{{ feed_url }}">Inoreader</a> or <a href="https://www.newsblur.com/?url={{ feed_url | url_encode }}">NewsBlur</a>.</p>
-  <h2 class="home-section-title">{% include section-title.html icon="journal" title="In the feed" %}</h2>
-  {% assign entries = site.posts | where_exp: 'p', 'p.draft != true' %}
+  <p data-feed-fallback>Paste this address into your reader<br><code>{{ feed_url }}</code></p>
+  <div class="feed-heading">
+    <h2 class="home-section-title">{% include section-title.html icon="journal" title="In the feed" %}</h2>
+    {% if older.size > 0 %}<a href="#older-entries">Older entries ↓</a>{% endif %}
+  </div>
   <ol class="feed-list">
-    {% for entry in entries limit: 30 %}
-    <li><a href="{{ entry.url | relative_url }}"><time datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: '%d %b %Y' }}</time><span>{{ entry.title | escape }}</span>{% include sketch.html name="arrow" %}</a></li>
-    {% endfor %}
+    {% for entry in recent %}{% include feed-row.html entry=entry %}{% endfor %}
   </ol>
+  {% if older.size > 0 %}
+  <section id="older-entries" aria-labelledby="archive-title">
+    <h2 class="home-section-title" id="archive-title">{% include section-title.html icon="bookmarks" title="Older entries" %}</h2>
+    <p>Browse entries published before the latest {{ recent.size }} in the feed.</p>
+    {% assign years = older | group_by_exp: 'entry', "entry.date | date: '%Y'" %}
+    {% for year in years %}
+    <details class="feed-year"{% if forloop.first %} open{% endif %}>
+      <summary>{{ year.name }} <small>{{ year.items.size }} {% if year.items.size == 1 %}entry{% else %}entries{% endif %}</small></summary>
+      <ol class="feed-list">
+        {% for entry in year.items %}{% include feed-row.html entry=entry %}{% endfor %}
+      </ol>
+    </details>
+    {% endfor %}
+  </section>
+  {% endif %}
 </section>

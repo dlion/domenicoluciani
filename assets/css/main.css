@@ -531,17 +531,17 @@ p { margin: .9em 0; color: var(--text); }
   width: 26px;
   height: 26px;
   margin-left: .55rem;
-  border-radius: 8px;
-  color: inherit;
+  vertical-align: middle;
+  color: var(--link);
   text-decoration: none;
   opacity: 0;
   transform: scale(.92);
-  transition: opacity .18s ease, transform .18s ease, background .18s ease;
+  transition: opacity .18s ease, transform .18s ease, color .18s ease;
 }
 
 .post-content .heading-anchor svg {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
 }
 
 .post-content .heading-anchor svg path {
@@ -564,7 +564,7 @@ p { margin: .9em 0; color: var(--text); }
 }
 
 .post-content .has-anchor .heading-anchor:hover {
-  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  color: var(--text);
 }
 
 /* Marginal marks leave the reading column open. */

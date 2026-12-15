@@ -12,8 +12,9 @@
     anchor.className = 'heading-anchor';
     anchor.dataset.label = 'Copy link to "' + h.textContent.trim() + '"';
     anchor.setAttribute('aria-label', anchor.dataset.label);
-    anchor.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.44 2.56a3.75 3.75 0 0 1 5.3 5.3l-2.12 2.12a.75.75 0 1 1-1.06-1.06l2.12-2.12a2.25 2.25 0 1 0-3.18-3.18l-2.12 2.12a.75.75 0 1 1-1.06-1.06l2.12-2.12Zm-6.88 6.88a.75.75 0 0 1 1.06 0l2.12 2.12a.75.75 0 0 1-1.06 1.06L6.56 10.5a.75.75 0 0 1 0-1.06Zm-1.06 1.06a.75.75 0 0 1 0 1.06l-2.12 2.12a2.25 2.25 0 1 0 3.18 3.18l2.12-2.12a.75.75 0 1 1 1.06 1.06l-2.12 2.12a3.75 3.75 0 1 1-5.3-5.3l2.12-2.12Zm8.25-2.12a.75.75 0 0 1 1.06 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06l5.25-5.25Z"/></svg>';
-
+    anchor.innerHTML = `<svg viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M11 12L17 6C23 1 29 9 23 14L18 18Q15 20 12 17M17 16L11 22C5 28 -1 20 5 15L10 10Q13 8 16 11M10 18Q14 13 18 10"/>
+    </svg>`;
     h.classList.add('has-anchor');
     h.appendChild(anchor);
     bindGardenCopy(anchor, () => anchor.href, 'anchor');

@@ -1,0 +1,7 @@
+<li>
+  <a href="{{ include.entry.url | relative_url }}">
+    <time datetime="{{ include.entry.date | date_to_xmlschema }}">{{ include.entry.date | date: '%d %b %Y' }}</time>
+    <span>{{ include.entry.title | escape }}</span>
+    {% include sketch.html name="arrow" %}
+  </a>
+</li>

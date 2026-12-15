@@ -16,7 +16,7 @@ permalink: /feed.xml
     <atom:link href="{{ '/feed.xml' | absolute_url }}" rel="self" type="application/rss+xml" />
 
     {%- assign posts = site.posts | where_exp: 'p', 'p.draft != true' -%}
-    {%- for post in posts limit: 30 -%}
+    {%- for post in posts limit: site.rss_limit -%}
     <item>
       <title>{{ post.title | xml_escape }}</title>
       <link>{{ post.url | absolute_url }}</link>

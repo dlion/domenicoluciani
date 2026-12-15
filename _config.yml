@@ -106,3 +106,6 @@ about:
   github:
     username: dlion
   avatar_pos: 50% 50% # default object-position for avatar (x y)
+
+# Keep the subscription feed bounded. Older entries stay browsable on /rss/.
+rss_limit: 30

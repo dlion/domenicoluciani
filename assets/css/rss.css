@@ -1,11 +1,18 @@
 .feed-sheet { max-width: 46rem; margin: 1.5rem auto; }
 .feed-sheet p { font: 1.18rem/1.65 'Source Serif 4', Georgia, serif; max-width: 54ch; }
-.feed-address { display:flex; flex-wrap:wrap; gap:.3rem 1.25rem; align-items:center; }
-.feed-address a { font-weight:600; text-decoration:underline wavy; text-decoration-thickness:1px; text-underline-offset:.35em; }
-.feed-address button { font:inherit; color:var(--link); background:none; border:none; cursor:pointer; padding:.6rem 0; }
-.feed-address button:hover { text-decoration:underline; }
-.feed-sheet .feed-readers { font: .95rem/1.7 Inter, sans-serif; color:var(--muted); }
-.feed-sheet h2 { margin-top:2.6rem; }
+.feed-readers, .feed-heading { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem 1.4rem; font-size:.95rem; color:var(--muted); }
+.feed-readers button:not([hidden]) { display:inline-flex; align-items:center; gap:.4rem; padding:.4rem 0; min-height:44px; font:inherit; font-weight:550; color:var(--link); cursor:pointer; background:none; border:0; }
+.feed-readers button:hover span { text-decoration:underline; text-underline-offset:.25em; }
+.feed-readers button[data-feedback="Copy failed"] { color:var(--text); }
+[data-feed-fallback] code { user-select:all; font-size:.92rem; }
+.feed-heading { justify-content:space-between; margin-block:2rem .65rem; }
+.feed-heading h2 { margin:0; }
+#older-entries { margin-top:3rem; scroll-margin-top:6rem; }
+#older-entries p { font-size:1.04rem; color:var(--muted); }
+.feed-year { border-top:1px dashed var(--border); }
+.feed-year summary { font:italic 600 1.5rem/1.5 'Source Serif 4',Georgia,serif; color:var(--link); cursor:pointer; padding:.5rem 0; }
+.feed-year summary::marker { font-size:.65em; }
+.feed-year small { margin-left:.5rem; color:var(--muted); font:400 .9rem Inter,sans-serif; }
 .feed-list { padding:0; list-style:none; }
 .feed-list li + li { border-top:1px dashed var(--border); }
 .feed-list a { display:grid; grid-template-columns:7rem 1fr auto; gap:.25rem .75rem; align-items:center; padding:.85rem 0; color:var(--text); font-weight:600; line-height:1.45; text-decoration:none; }

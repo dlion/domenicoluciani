@@ -232,8 +232,12 @@ end
 check(doc('page/2/').css('.garden-log').empty?, 'Updates repeated in archive')
 
 
-preview_links = doc('/rss/').css('.feed-list a').map { |link| link['href'] }
+rss_page = doc('/rss/')
+preview_links = rss_page.css('.feed-sheet > .feed-list a').map { |link| link['href'] }
 check(preview_links == feed.xpath('//item/link').map { |node| URI(node.text).path }, 'RSS preview differs from feed')
+older_links = rss_page.css('.feed-year a').map { |link| link['href'] }
+all_links = preview_links + older_links
+check(all_links.uniq.size == all_links.size && all_links.sort == (articles + paths).sort, 'Incomplete RSS archive')
 stylesheet = Nokogiri::XSLT(read('assets/rss.xsl'))
 check(stylesheet.transform(Nokogiri::XML(read('feed.xml'))).xpath('//li').size == preview_links.size, 'Invalid RSS stylesheet')
 

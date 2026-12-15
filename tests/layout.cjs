@@ -56,6 +56,30 @@ async function run() {
     await page.goBack();
     await page.locator('#photoViewer').waitFor({ state: 'hidden' });
 
+    // Keep the full image pending while closing, reopening and advancing.
+    const cards = page.locator('.photo-card:visible');
+    const delayedCard = cards.nth(2);
+    const large = new URL(await delayedCard.getAttribute('data-photo-src'), origin).href;
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    await page.route(large, async route => {
+      await pending;
+      await route.continue();
+    });
+    const requested = page.waitForRequest(large);
+    await delayedCard.locator('[data-photo-open]').click();
+    await requested;
+    const image = page.locator('#photoViewerImage');
+    const thumbnail = await delayedCard.locator('img').evaluate(img => img.currentSrc || img.src);
+    assert.equal(await image.evaluate(img => img.src), thumbnail);
+    await page.locator('[data-photo-next]').click();
+    const nextPhoto = await cards.nth(3).getAttribute('data-photo-src');
+    release();
+    await page.waitForFunction(src => document.querySelector('#photoViewerImage').src === src,
+      new URL(nextPhoto, origin).href);
+    await page.locator('[data-photo-close]').click();
+    await page.locator('#photoViewer').waitFor({ state: 'hidden' });
+
     await page.goto(origin + '/rss/');
     const copy = page.locator('[data-copy-feed]');
     await page.evaluate(() => {

@@ -5,7 +5,7 @@
   const cards = Array.from(page.querySelectorAll('.photo-card'));
   const surpriseButton = page.querySelector('#photosSurprise');
   const viewer = page.querySelector('#photoViewer');
-  const viewerImage = page.querySelector('#photoViewerImage');
+  let viewerImage = page.querySelector('#photoViewerImage');
   const position = page.querySelector('#photoPosition');
   const viewerLocation = page.querySelector('#photoViewerLocation');
   const viewerDate = page.querySelector('#photoViewerDate');
@@ -25,11 +25,28 @@
     if (!card || !viewerImage) return;
     resetCopy();
     const sourceImage = card.querySelector('.photo-img');
-    viewerImage.src = card.dataset.photoSrc || sourceImage.src;
-    viewerImage.alt = sourceImage ? sourceImage.alt : 'Selected photo';
+    // A reused <img> keeps painting its previous pixels while the next file loads.
+    const preview = new Image();
+    preview.id = viewerImage.id;
+    preview.alt = sourceImage.alt;
+    preview.src = sourceImage.currentSrc || sourceImage.src;
+    viewerImage.replaceWith(preview);
+    viewerImage = preview;
+
+    const full = new Image();
+    full.id = preview.id;
+    full.alt = preview.alt;
+    full.src = card.dataset.photoSrc || sourceImage.src;
+    full.decode().then(() => {
+      if (viewerImage !== preview) return;
+      preview.replaceWith(full);
+      viewerImage = full;
+    }).catch(() => {
+      // Retain this photo's thumbnail if the large file is unavailable.
+    });
     if (viewerLocation) viewerLocation.textContent = card.dataset.photoLocation || 'A moment from the archive';
     if (viewerDate) viewerDate.textContent = card.dataset.photoDate || '';
-    if (viewerOriginal) viewerOriginal.href = card.dataset.photoSrc || sourceImage.src;
+    if (viewerOriginal) viewerOriginal.href = full.src;
     if (viewerNotes) {
       const noteTag = normalize(card.dataset.photoNoteTag);
       viewerNotes.hidden = !noteTag;

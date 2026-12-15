@@ -44,7 +44,6 @@ div.highlighter-rouge {
 .code-toggle .code-lang { font-weight: 600; color: var(--text); }
 .code-toolbar .code-copy { order: 2; }
 .code-copy::after { content: attr(data-label); }
-.code-toolbar .copied { color: var(--code-string); }
 
 .code-copy-icon {
   display: inline-flex;

@@ -1,14 +1,7 @@
-{% if include.total_pages %}
-  {% assign page_num = include.page | default: 1 %}
-  {% assign total_pages = include.total_pages %}
-  {% assign prev_path = include.prev_path %}
-  {% assign next_path = include.next_path %}
-{% else %}
-  {% assign page_num = paginator.page %}
-  {% assign total_pages = paginator.total_pages %}
-  {% assign prev_path = paginator.previous_page_path %}
-  {% assign next_path = paginator.next_page_path %}
-{% endif %}
+{% assign page_num = include.page | default: 1 %}
+{% assign total_pages = include.total_pages %}
+{% assign prev_path = include.prev_path %}
+{% assign next_path = include.next_path %}
 
 {% if page_num and total_pages and total_pages > 1 %}
 <nav class="pagination" aria-label="Pagination">

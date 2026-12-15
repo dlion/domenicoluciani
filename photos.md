@@ -116,9 +116,7 @@ extra_js: [explore, photos]
 
         <figure class="photo-card"
                 id="{{ photo_id }}"
-                data-photo-id="{{ photo_id }}"
                 data-photo-src="{{ web_src | relative_url }}"
-                data-photo-original="{{ src | relative_url }}"
                 data-photo-location="{{ location | escape }}"
                 data-photo-date="{{ taken | date: '%d %b %Y' }}"
                 data-photo-note-tag="{{ note_trail_tag | downcase | escape }}"

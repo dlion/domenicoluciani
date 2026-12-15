@@ -73,6 +73,9 @@
 }
 
 .note-source {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
   color: var(--muted);
   font-size: .76rem;
   text-decoration: none;
@@ -203,3 +206,5 @@
 @media (prefers-reduced-motion: reduce) {
   .note-item { transition: none; }
 }
+
+.note-source .sketch { color: inherit; width: 1.15rem; height: auto; stroke-width: 3; }

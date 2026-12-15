@@ -64,3 +64,64 @@
     syncNavA11y();
   }
 })();
+
+// Progress bar
+(function() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+  var bar = document.getElementById('progress');
+  if (!bar) return;
+  function update() {
+    var h = document.documentElement;
+    var sc = h.scrollTop || document.body.scrollTop;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max ? (sc / max) : 0;
+    bar.style.transform = 'scaleX(' + pct + ')';
+  }
+  var frame;
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(function() {
+      frame = null;
+      update();
+    });
+  }
+  schedule();
+  document.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule);
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+})();
+
+(function() {
+  var placements = document.querySelectorAll('[data-ea-publisher]');
+  if (!placements.length) return;
+
+  function removeAll() {
+    placements.forEach(node => node.remove());
+  }
+
+  function attachListener() {
+    if (window.ethicalads && window.ethicalads.wait && typeof window.ethicalads.wait.then === 'function') {
+      window.ethicalads.wait.then(function(result) {
+        if (!result || !result.length) {
+          removeAll();
+        }
+      }).catch(function() {
+        removeAll();
+      });
+      return true;
+    }
+    return false;
+  }
+
+  var client = document.createElement('script');
+  client.src = 'https://media.ethicalads.io/media/client/ethicalads.min.js';
+  client.async = true;
+  client.onerror = removeAll;
+  client.onload = function() {
+    if (!attachListener()) window.addEventListener('load', function() {
+      if (!attachListener()) removeAll();
+    }, {once: true});
+  };
+  document.body.appendChild(client);
+})();

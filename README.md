@@ -26,10 +26,11 @@ Repository Layout
 - `_layouts/` — page layouts (`default`, `post`, `page`)
 - `_includes/` — small HTML fragments (related posts, authorship link, etc.)
 - `assets/` — CSS/JS/images/fonts
-  - `assets/css/main.css` — global styles
+  - `assets/css/main.css` — shared styles. Home, posts, article maps and directory views load their own CSS when present
   - `assets/css/about.css` — styles scoped to the About page (loaded via `extra_css`)
-  - `assets/js/main.js` — mobile navigation and in-page scrolling
-  - `assets/js/reading.js` — heading links and code toolbar
+  - `assets/js/main.js` — mobile navigation, in-page scrolling, reading progress and ad loading
+  - `assets/js/reading.js` — heading links and footnote labels
+  - `assets/js/code.js` — code toolbar on highlighted blocks
   - `assets/js/diagrams.js` — Mermaid rendering and theme changes
   - `assets/js/tags.js` — topic filtering and history navigation
   - `assets/js/about.js` — Leaflet world map for About page (loaded via `extra_js`)

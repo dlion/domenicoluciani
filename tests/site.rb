@@ -134,18 +134,29 @@ wishbook.css('.wish-note a').each do |link|
 end
 locations = YAML.load_file('_data/about_places.yml')
 check(about.css('[data-place-entry]').size == locations.size, 'Missing atlas entries')
+check(doc('/404.html').at_css('link[href*="/directory.css"]'), 'Missing 404 styles')
 archive = []
 archive_size = 1 + urls.count { |url| url.start_with?('/page/') }
 check(!urls.empty?, 'Empty sitemap')
 urls.each do |path|
   page = doc(path)
   {
-    'reading' => '.post-content, .highlighter-rouge',
+    'reading' => '.post-content',
+    'code' => '.highlighter-rouge .highlight pre, .highlighter-rouge pre.highlight',
     'tags' => '.tags-page',
     'diagrams' => 'script[src*="mermaid.min.js"]'
   }.each do |script, selector|
     loaded = page.css("script[src*='/assets/js/#{script}.js']")
     check(loaded.size == (page.at_css(selector) ? 1 : 0), "Incorrect #{script} script loading on #{path}")
+  end
+  {
+    'home' => '.home-hero, .post-list',
+    'post' => '.post-header',
+    'directory' => '.search, .not-found, .tags-page',
+    'article-map' => '.article-map'
+  }.each do |sheet, selector|
+    count = page.css("link[href*='/assets/css/#{sheet}.css']").size
+    check(count == (page.at_css(selector) ? 1 : 0), "Incorrect #{sheet} styles on #{path}")
   end
   if page.at_css('.highlight, .highlighter-rouge')
     check(page.at_css('link[href*="/code.css"]'), "Missing code CSS on #{path}")

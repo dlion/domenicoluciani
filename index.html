@@ -38,6 +38,12 @@ hide_progress: true
   </div>
 </section>
 
+{%- assign filtered_posts = '' | split: '' -%}
+{%- for post in site.posts -%}
+  {%- unless post.tags contains "bookmarks" -%}
+    {%- assign filtered_posts = filtered_posts | push: post -%}
+  {%- endunless -%}
+{%- endfor -%}
 {% include archive-count.html %}
 {% assign invalid_page = false %}
 {% if paginator %}

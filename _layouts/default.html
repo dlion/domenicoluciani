@@ -16,8 +16,20 @@ layout: none
       })();
     </script>
     <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=3' | relative_url }}"></script>
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=50' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=51' | relative_url }}">
 
+    {% if content contains 'class="home-hero"' or content contains 'class="post-list"' %}
+      <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}">
+    {% endif %}
+    {% if content contains 'class="post-header"' %}
+      <link rel="stylesheet" href="{{ '/assets/css/post.css' | relative_url }}">
+    {% endif %}
+    {% if content contains 'class="article-map"' %}
+      <link rel="stylesheet" href="{{ '/assets/css/article-map.css' | relative_url }}">
+    {% endif %}
+    {% if content contains 'class="tags-page"' or content contains 'class="search"' or content contains 'class="not-found"' %}
+      <link rel="stylesheet" href="{{ '/assets/css/directory.css' | relative_url }}">
+    {% endif %}
     {% if content contains 'class="highlight' or content contains 'highlighter-rouge' %}
       <link rel="stylesheet" href="{{ '/assets/css/code.css' | relative_url }}">
     {% endif %}
@@ -77,7 +89,7 @@ layout: none
     {% endif %}
     {% if page.extra_css %}
       {% for css in page.extra_css %}
-        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=17' | relative_url }}">
+        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=18' | relative_url }}">
       {% endfor %}
     {% endif %}
     <noscript><style>
@@ -153,75 +165,6 @@ layout: none
       <div class="adaptive-css raised" data-ea-publisher="domenicolucianicom" data-ea-type="text" id="footer"></div>
     </div>
 
-    {% unless page.hide_progress %}
-    <script>
-      // Progress bar
-      (function() {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          return;
-        }
-        var bar = document.getElementById('progress');
-        if (!bar) return;
-        function update() {
-          var h = document.documentElement;
-          var sc = h.scrollTop || document.body.scrollTop;
-          var max = h.scrollHeight - h.clientHeight;
-          var pct = max ? (sc / max) : 0;
-          bar.style.transform = 'scaleX(' + pct + ')';
-        }
-        var frame;
-        function schedule() {
-          if (!frame) frame = requestAnimationFrame(function() {
-            frame = null;
-            update();
-          });
-        }
-        schedule();
-        document.addEventListener('scroll', schedule, {passive:true});
-        window.addEventListener('resize', schedule);
-        if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
-      })();
-    </script>
-    {% endunless %}
-    <script>
-      (function() {
-        var placements = document.querySelectorAll('[data-ea-publisher]');
-        if (!placements.length) return;
-
-        function removeAll() {
-          placements.forEach(function(node) {
-            if (node && node.parentNode) {
-              node.parentNode.removeChild(node);
-            }
-          });
-        }
-
-        function attachListener() {
-          if (window.ethicalads && window.ethicalads.wait && typeof window.ethicalads.wait.then === 'function') {
-            window.ethicalads.wait.then(function(result) {
-              if (!result || !result.length) {
-                removeAll();
-              }
-            }).catch(function() {
-              removeAll();
-            });
-            return true;
-          }
-          return false;
-        }
-
-        var client = document.createElement('script');
-        client.src = 'https://media.ethicalads.io/media/client/ethicalads.min.js';
-        client.async = true;
-        client.onerror = removeAll;
-        client.onload = function() {
-          if (!attachListener()) window.addEventListener('load', function() {
-            if (!attachListener()) removeAll();
-          }, {once: true});
-        };
-        document.body.appendChild(client);
-      })();
-    </script>
     {% if page.cdn_js %}
       {% for url in page.cdn_js %}
         <script src="{{ url }}" defer></script>
@@ -235,9 +178,12 @@ layout: none
         <script src="{{ '/assets/js/' | append: js | append: '.js?v=10' | relative_url }}" defer></script>
       {% endfor %}
     {% endif %}
-    {% if content contains 'class="post-content' or content contains 'highlighter-rouge' %}
-      <script data-cfasync="false" src="{{ '/assets/js/reading.js?v=4' | relative_url }}" defer></script>
+    {% if content contains 'class="post-content' %}
+      <script data-cfasync="false" src="{{ '/assets/js/reading.js?v=5' | relative_url }}" defer></script>
     {% endif %}
-    <script data-cfasync="false" src="{{ '/assets/js/main.js?v=7' | relative_url }}" defer></script>
+    {% if content contains 'highlighter-rouge' and content contains '<pre' %}
+      <script data-cfasync="false" src="{{ '/assets/js/code.js' | relative_url }}" defer></script>
+    {% endif %}
+    <script data-cfasync="false" src="{{ '/assets/js/main.js?v=8' | relative_url }}" defer></script>
   </body>
 </html>

@@ -147,6 +147,9 @@ urls.each do |path|
     loaded = page.css("script[src*='/assets/js/#{script}.js']")
     check(loaded.size == (page.at_css(selector) ? 1 : 0), "Incorrect #{script} script loading on #{path}")
   end
+  if page.at_css('.highlight, .highlighter-rouge')
+    check(page.at_css('link[href*="/code.css"]'), "Missing code CSS on #{path}")
+  end
   ids = page.css('[id]').map { |node| node['id'] }
   check(ids.uniq.size == ids.size, "Duplicate IDs in #{path}")
   check(page.css('h1').size == 1, "Heading hierarchy: #{path}")
@@ -227,7 +230,7 @@ updates.each do |section|
   check(doc(path).at_css("[id='#{anchor}']"), "Missing #{anchor}") if anchor
 end
 check(doc('page/2/').css('.garden-log').empty?, 'Updates repeated in archive')
-puts "#{urls.size} URLs, #{articles.size} articles, #{notes.size} notes, RSS, garden and draft checks passed"
+
 
 preview_links = doc('/rss/').css('.feed-list a').map { |link| link['href'] }
 check(preview_links == feed.xpath('//item/link').map { |node| URI(node.text).path }, 'RSS preview differs from feed')
@@ -247,3 +250,5 @@ check(rows.sum { |row| row[2] } == paths.size, 'Yearly bookmark totals differ fr
 check(rows.sum { |row| row[4] } == notes.size, 'Yearly note totals differ from archive')
 check(journal.css('.year-output').size == [10, rows.size].min, 'Unexpected history length')
 check(journal.css('.queue-list a').size <= 3, 'Review queue too long')
+
+puts "#{urls.size} URLs, #{articles.size} articles, #{notes.size} notes, RSS, garden and draft checks passed"

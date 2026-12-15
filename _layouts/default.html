@@ -16,7 +16,7 @@ layout: none
       })();
     </script>
     <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=3' | relative_url }}"></script>
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=49' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=50' | relative_url }}">
 
     {% if content contains 'class="highlight' or content contains 'highlighter-rouge' %}
       <link rel="stylesheet" href="{{ '/assets/css/code.css' | relative_url }}">
@@ -71,6 +71,9 @@ layout: none
     {% endif %}
     {% if page.tags contains 'bookmarks' %}
       <link rel="stylesheet" href="{{ '/assets/css/bookmarks.css?v=14' | relative_url }}">
+    {% endif %}
+    {% if content contains 'role="doc-endnotes"' %}
+      <link rel="stylesheet" href="{{ '/assets/css/footnotes.css' | relative_url }}">
     {% endif %}
     {% if page.extra_css %}
       {% for css in page.extra_css %}
@@ -233,8 +236,8 @@ layout: none
       {% endfor %}
     {% endif %}
     {% if content contains 'class="post-content' or content contains 'highlighter-rouge' %}
-      <script data-cfasync="false" src="{{ '/assets/js/reading.js?v=3' | relative_url }}" defer></script>
+      <script data-cfasync="false" src="{{ '/assets/js/reading.js?v=4' | relative_url }}" defer></script>
     {% endif %}
-    <script data-cfasync="false" src="{{ '/assets/js/main.js?v=6' | relative_url }}" defer></script>
+    <script data-cfasync="false" src="{{ '/assets/js/main.js?v=7' | relative_url }}" defer></script>
   </body>
 </html>

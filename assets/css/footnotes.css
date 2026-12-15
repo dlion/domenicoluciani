@@ -1,0 +1,60 @@
+/* Leave the referenced sentence below both the header and the sticky contents. */
+.post-content sup[id^="fnref:"] { scroll-margin-top: 11rem; line-height: 0; }
+.post-content a.footnote {
+  position: relative;
+  padding-inline: .18em;
+  font: 600 .8rem/0 Inter, sans-serif;
+  text-decoration: none;
+  color: var(--link);
+}
+.footnote::after { content: ""; position: absolute; inset: -.35rem -.18rem; }
+.post-content sup:target .footnote,
+.post-content a.footnote:is(:hover, :focus-visible) {
+  color: var(--text);
+  background: linear-gradient(175deg, transparent 42%, color-mix(in srgb,var(--link) 34%,transparent) 44% 88%, transparent 90%);
+}
+.post-content > hr:has(+ .footnotes) { display: none; }
+.post-content .footnotes {
+  max-width: 40rem;
+  margin: 2.4rem auto 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.footnotes h2 {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  font-size: 1.65rem;
+  margin: 0 0 .45rem;
+  scroll-margin-top: 9rem;
+}
+.footnotes h2::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  clip-path: polygon(0 40%, 50% 0, 100% 58%, 46% 80%, 0 100%);
+}
+.footnotes ol { padding-left: 1.6rem; margin: 0; }
+.footnotes li { padding: .3rem 0 .3rem .4rem; scroll-margin-top: 13rem; }
+.footnotes li::marker { font: italic 600 1.1rem 'Source Serif 4', Georgia, serif; color: var(--muted); }
+.footnotes li:target::marker { color: var(--link); }
+.footnotes li:target { background: linear-gradient(95deg,color-mix(in srgb,var(--link) 10%,transparent),transparent 90%); }
+.footnotes li > p { margin: 0; }
+.footnotes .reversefootnote {
+  display: inline-block;
+  vertical-align: middle;
+  width: 2.35rem;
+  height: 2.1rem;
+  color: var(--link);
+  font-size: 0;
+}
+.reversefootnote::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28'%3E%3Cpath d='M28 6Q29 19 19 18L4 17M12 9Q8 14 4 17L11 24M17 21L23 21' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 1.65rem auto no-repeat;
+}
+.footnotes .reversefootnote:is(:hover,:focus-visible) { color:var(--text); }

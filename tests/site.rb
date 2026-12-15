@@ -255,4 +255,16 @@ check(rows.sum { |row| row[4] } == notes.size, 'Yearly note totals differ from a
 check(journal.css('.year-output').size == [10, rows.size].min, 'Unexpected history length')
 check(journal.css('.queue-list a').size <= 3, 'Review queue too long')
 
+articles.each do |path|
+  page = doc(path)
+  check(page.at_css("article > .post-content"), "Missing shared typography on #{path}")
+  next unless page.at_css('.footnotes')
+  check(page.at_css('link[href*="footnotes.css"]'), "Missing footnote styles on #{path}")
+  check(page.at_css('#article-footnotes .section-lettering'), "Missing footnote heading on #{path}")
+  page.css('a.footnote').each do |ref|
+    note = page.at_xpath('//*[@id=$id]', nil, { 'id' => ref['href'].delete_prefix('#') })
+    check(note && note.css('.reversefootnote[aria-label]').any? { |a| a['href'] == "##{ref.parent['id']}" }, "Broken round trip on #{path}")
+  end
+end
+
 puts "#{urls.size} URLs, #{articles.size} articles, #{notes.size} notes, RSS, garden and draft checks passed"

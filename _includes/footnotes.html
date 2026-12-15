@@ -1,0 +1,7 @@
+{%- comment -%}Keep Kramdown's IDs, numbering and one backlink per reference.{%- endcomment -%}
+{%- assign start = '<div class="footnotes" role="doc-endnotes">' -%}
+{%- capture heading -%}
+<div class="footnotes" role="doc-endnotes" aria-labelledby="article-footnotes">
+  <h2 id="article-footnotes">{% include section-title.html title="Footnotes" %}</h2>
+{%- endcapture -%}
+{{- include.html | replace_first: start, heading | replace: 'role="doc-backlink"', 'role="doc-backlink" aria-label="Back to the text" title="Back to the text"' -}}

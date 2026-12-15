@@ -2,6 +2,8 @@
   document.addEventListener('click', function (e) {
     const a = e.target.closest('a[href^="#"]');
     if (!a || a.closest('.article-map') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    // Native fragment navigation preserves the reading position in history.
+    if (a.matches('.footnote, .reversefootnote')) return;
     const id = a.getAttribute('href').slice(1);
     const target = document.getElementById(id);
     if (target) {

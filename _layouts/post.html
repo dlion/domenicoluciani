@@ -97,7 +97,11 @@ layout: default
 
   <div class="post-content e-content" itemprop="articleBody">
     {% include article-map.html %}
-    {% include inline-images.html html=content %}
+    {% assign body = content %}
+    {% if content contains 'role="doc-endnotes"' %}
+      {% capture body %}{% include footnotes.html html=content %}{% endcapture %}
+    {% endif %}
+    {% include inline-images.html html=body %}
   </div>
 
   <footer class="post-footer">

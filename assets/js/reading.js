@@ -1,7 +1,11 @@
 (function () {
+  document.querySelectorAll('.post-content .footnote').forEach(link => {
+    link.setAttribute('aria-label', 'Footnote ' + link.textContent.trim());
+  });
+
   const headings = document.querySelectorAll('.post-content h2, .post-content h3, .post-content h4');
   headings.forEach(function (h) {
-    if (!h.textContent.trim()) return;
+    if (h.closest('.footnotes') || !h.textContent.trim()) return;
     if (!h.id) {
       h.id = h.textContent.trim().toLowerCase().replace(/[^\w]+/g, '-').replace(/(^-|-$)/g, '');
     }

@@ -144,7 +144,7 @@ urls.each do |path|
     'reading' => '.post-content',
     'code' => '.highlighter-rouge .highlight pre, .highlighter-rouge pre.highlight',
     'tags' => '.tags-page',
-    'diagrams' => 'script[src*="mermaid.min.js"]'
+    'diagrams' => 'code.language-mermaid, .mermaid'
   }.each do |script, selector|
     loaded = page.css("script[src*='/assets/js/#{script}.js']")
     check(loaded.size == (page.at_css(selector) ? 1 : 0), "Incorrect #{script} script loading on #{path}")

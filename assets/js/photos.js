@@ -103,14 +103,12 @@
     window.history.replaceState(window.history.state, '', url);
   };
 
-  cards.forEach((card) => {
-    const button = card.querySelector('[data-photo-open]');
-    card.querySelector('.photo-permalink')?.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      openViewer(card);
-    });
-    if (button) button.addEventListener('click', () => openViewer(card));
+  page.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-photo-open], .photo-permalink');
+    if (!trigger || event.defaultPrevented) return;
+    if (trigger.matches('a') && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+    event.preventDefault();
+    openViewer(trigger.closest('.photo-card'));
   });
 
   if (surpriseButton) {

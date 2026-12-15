@@ -16,8 +16,14 @@
   function update() {
     frame = null;
     const edge = map.getBoundingClientRect().bottom + 24;
-    let index = sections.length - 1;
-    while (index >= 0 && sections[index].getBoundingClientRect().top > edge) index--;
+    // Headings follow document order. Find the last one above the sticky guide.
+    let low = 0, high = sections.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      if (sections[mid].getBoundingClientRect().top <= edge) low = mid + 1;
+      else high = mid;
+    }
+    const index = low - 1;
     if (index === active) return;
     if (active >= 0) links[active].removeAttribute('aria-current');
     active = index;

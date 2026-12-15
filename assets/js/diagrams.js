@@ -45,30 +45,47 @@
     };
   };
 
-  var renderMermaid = function (themeOverride) {
-    if (typeof window.mermaid === 'undefined') return;
-    collectMermaidSources();
-    var containers = document.querySelectorAll('.mermaid');
-    if (!containers.length) return;
-    var themeName = themeOverride || (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
-    window.mermaid.initialize(mermaidConfigFor(themeName));
-    containers.forEach(function (el) {
-      var diagram = el.dataset.diagram || el.textContent.trim();
-      if (!diagram) return;
-      // Allow re-render on theme change
-      el.removeAttribute('data-processed');
-      el.textContent = diagram;
-    });
-    try {
-      window.mermaid.run({ nodes: containers });
-    } catch (err) {
-      console.error('Mermaid render failed', err);
-    }
-  };
+  // Keep the readable source until the library is ready. Load once per article.
+  const diagrams = document.querySelectorAll('code.language-mermaid, .mermaid');
+  if (!diagrams.length) return;
 
-  renderMermaid();
-  document.addEventListener('theme:change', function (event) {
-    var nextTheme = event && event.detail ? event.detail : null;
-    renderMermaid(nextTheme);
-  });
+  async function render() {
+    const theme = document.documentElement.dataset.theme;
+    const containers = document.querySelectorAll('.mermaid');
+    window.mermaid.initialize(mermaidConfigFor(theme));
+    for (const el of containers) {
+      el.dataset.diagram ||= el.textContent.trim();
+      el.removeAttribute('data-processed');
+      el.textContent = el.dataset.diagram;
+    }
+    try {
+      await window.mermaid.run({ nodes: containers });
+    } catch (error) {
+      console.error('Mermaid render failed', error);
+    }
+  }
+
+  function start() {
+    collectMermaidSources();
+    let pending = render();
+    document.addEventListener('theme:change', () => {
+      pending = pending.then(render);
+    });
+  }
+
+  function load() {
+    if (window.mermaid) return start();
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js';
+    script.onload = start;
+    document.head.appendChild(script);
+  }
+
+  if (!window.IntersectionObserver) return load();
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    load();
+  }, { rootMargin: '600px 0px' });
+  diagrams.forEach(el => observer.observe(el.closest('pre') || el));
 })();

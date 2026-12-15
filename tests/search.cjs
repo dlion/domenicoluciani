@@ -7,7 +7,7 @@ const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
 const requests = [];
 const scopes = ['all','posts','notes','bookmarks'].map(value => ({value, checked: value === 'posts', addEventListener() {}}));
 const count = {};
-const location = {href: 'https://example.com/search/'};
+const location = {href: 'https://example.com/search/?scope=posts'};
 const handlers = {};
 const retry = { addEventListener(_, fn) { this.run = fn; } };
 const input = { setAttribute() {}, addEventListener(_, fn) { this.run = fn; } };
@@ -30,6 +30,8 @@ function reply(index, title) {
   requests[index].resolve({ok: true, json: () => [{title, url:'/test',date:'2026'}]});
 }
 (async () => {
+  assert.equal(requests.length, 0);
+  assert.ok(scopes[1].checked);
   const first = search('d');
   const second = search(' DNS    resolver ');
   assert.equal(requests.length, 1);
@@ -64,7 +66,9 @@ function reply(index, title) {
   await search('');
   assert.equal(results.innerHTML, '');
   location.href = 'https://example.com/search/?q=Go';
-  await handlers.pageshow();
+  await handlers.pageshow({ persisted: false });
+  assert.equal(input.value, '');
+  await handlers.pageshow({ persisted: true });
   assert.equal(input.value,'Go');
   assert.equal(scopes[0].checked,true);
   assert.equal(requests.length,4);

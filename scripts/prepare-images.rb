@@ -18,7 +18,7 @@ YAML.safe_load_file('_data/photos.yml', permitted_classes: [Date]).each do |phot
   path = photo.is_a?(String) ? photo : photo['src'] || photo['image']
   jobs[path.sub(/\.heic$/i, '.webp')] = [480, 900] if path&.start_with?('/assets/')
 end
-File.read('_data/now.yml').scan(/src="(\/assets\/images\/about\/travels\/[^"]+)"/).flatten.each { |p| jobs[p] = [640] }
+File.read('_data/now.yml').scan(/src="(\/assets\/images\/about\/travels\/[^"]+)"/).flatten.each { |p| jobs[p] = [320, 640] }
 YAML.safe_load_file('_data/about_photos.yml').each { |p| jobs[p.fetch('src')] = [720] }
 Dir['assets/images/covers/*.{png,jpg,jpeg,webp}'].each { |path| jobs["/#{path}"] = [800, 1600] }
 Dir['assets/images/posts/*.{jpg,jpeg,png}'].each do |path|
@@ -67,7 +67,7 @@ jobs.sort.each do |url, widths|
       end
       record[width][:bright] = bright
     end
-    if width == 640 || url.start_with?('/assets/images/posts/')
+    if [320, 640].include?(width) || url.start_with?('/assets/images/posts/')
       size = cached && cached['key'] == key && cached['size']
       size ||= IO.popen(['magick', 'identify', '-format', '%w %h', target], &:read).split.map(&:to_i)
       raise "Invalid dimensions: #{url}" unless size.size == 2 && size.all?(&:positive?)

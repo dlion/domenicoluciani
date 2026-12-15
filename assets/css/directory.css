@@ -94,6 +94,8 @@
 
 /* Search */
 .search { max-width: 760px; margin-inline: auto; }
+/* Reserve the results area before the asynchronous indexes arrive. */
+.search:has(#resultCount:not(:empty)) { min-height: calc(100svh - 5rem); }
 .search .search-input {
   width: 100%; padding: .8rem 0; font: inherit; color: var(--text);
   background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0;

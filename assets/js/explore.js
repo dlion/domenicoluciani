@@ -9,9 +9,11 @@ window.gardenExplorer = (page, items, random, onChange) => {
   const photos = page.classList.contains('photos-page');
   const normalize = value => (value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .trim().replace(/\s+/g, ' ').toLowerCase();
-  const index = items.map(item => ({
-    item, text: normalize(item.dataset.search), tags: normalize(item.dataset.tags).split(',')
-  }));
+  const index = items.map(item => {
+    const data = item.dataset;
+    const search = photos ? [data.photoLocation, data.tags, data.year].join(' ') : data.search;
+    return { item, text: normalize(search), tags: normalize(data.tags).split(',') };
+  });
   let frame;
 
   function apply(sync = true) {
@@ -28,7 +30,7 @@ window.gardenExplorer = (page, items, random, onChange) => {
     if (sync) {
       url.searchParams.delete('t');
       if (photos) ['place', 'view'].forEach(key => url.searchParams.delete(key));
-      history.replaceState(history.state, '', url);
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
     }
     const visible = [];
     const criteria = Object.entries(filters);
@@ -78,17 +80,17 @@ window.gardenExplorer = (page, items, random, onChange) => {
       form.elements.q.focus();
     });
   }
-  page.querySelectorAll('.note-tag,.photo-tag,.photo-related').forEach(link => {
-    link.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const params = new URL(link.href).searchParams;
-      const tag = normalize(params.get('tag') || params.get('t'));
-      if (!tag || ![...form.elements.tag.options].some(option => option.value === tag)) return;
-      event.preventDefault();
-      form.elements.tag.value = tag;
-      apply();
-      page.querySelector('.explore-panel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    });
+  const tags = new Set([...form.elements.tag.options].map(option => option.value));
+  page.addEventListener('click', event => {
+    const link = event.target.closest('.note-tag,.photo-tag,.photo-related');
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const params = new URL(link.href).searchParams;
+    const tag = normalize(params.get('tag') || params.get('t'));
+    if (!tags.has(tag) || !tag) return;
+    event.preventDefault();
+    form.elements.tag.value = tag;
+    apply();
+    page.querySelector('.explore-panel').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   restore();
   window.addEventListener('popstate', restore);

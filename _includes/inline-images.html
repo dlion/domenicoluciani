@@ -4,5 +4,18 @@
   {%- assign attrs = fragment | split: '>' | first -%}
   {%- assign url = attrs | split: '"' | first -%}
   {%- assign preview = site.data.previews[url]['640'] | default: site.data.previews[url]['1600'] -%}
-  <img {% unless attrs contains ' width=' or attrs contains ' height=' %}{% if preview.size[0] %}width="{{ preview.size[0] }}" height="{{ preview.size[1] }}" {% endif %}{% endunless %}{% unless attrs contains ' loading=' %}loading="lazy" {% endunless %}{% unless attrs contains ' decoding=' %}decoding="async" {% endunless %}src="{% if preview %}{{ preview.src | relative_url }}{% else %}{{ url }}{% endif %}{{ fragment | remove_first: url }}
+  {%- assign small = site.data.previews[url]['320'] -%}
+  <img
+    {% unless attrs contains ' srcset=' or attrs contains ' sizes=' %}
+      {% if small and small.size[0] < preview.size[0] %}
+        srcset="{{ small.src | relative_url }} {{ small.size[0] }}w, {{ preview.src | relative_url }} {{ preview.size[0] }}w"
+        sizes="auto, (max-width: 680px) 100vw, 640px"
+      {% endif %}
+    {% endunless %}
+    {% unless attrs contains ' width=' or attrs contains ' height=' %}
+      {% if preview.size[0] %}width="{{ preview.size[0] }}" height="{{ preview.size[1] }}"{% endif %}
+    {% endunless %}
+    {% unless attrs contains ' loading=' %}loading="lazy"{% endunless %}
+    {% unless attrs contains ' decoding=' %}decoding="async"{% endunless %}
+    src="{% if preview %}{{ preview.src | relative_url }}{% else %}{{ url }}{% endif %}{{ fragment | remove_first: url }}
 {%- endfor -%}

@@ -80,6 +80,15 @@ async function run() {
     await page.locator('[data-photo-close]').click();
     await page.locator('#photoViewer').waitFor({ state: 'hidden' });
 
+    const card = page.locator('.photo-card:has(.photo-tag)[data-photo-location*="Cát Bà"]').first();
+    const tag = card.locator('.photo-tag').first();
+    const expected = new URL(await tag.getAttribute('href'), origin).searchParams.get('tag');
+    await tag.click();
+    assert.equal(new URL(page.url()).searchParams.get('tag'), expected);
+    await page.locator('#photosSearch').fill('cat ba');
+    await page.waitForFunction(() => new URL(location.href).searchParams.get('q') === 'cat ba');
+    assert.ok(await page.locator('.photo-card:visible').count() > 0);
+
     await page.goto(origin + '/rss/');
     const copy = page.locator('[data-copy-feed]');
     await page.evaluate(() => {
@@ -101,6 +110,23 @@ async function run() {
     assert.equal(new URL(page.url()).hash, '#older-entries');
     await page.locator('.feed-year').last().locator('summary').click();
     assert.ok(await page.locator('.feed-year a').last().isVisible());
+    // Slow or unavailable diagram dependencies must not block reading.
+    const article = '/2024/02/12/creating-an-application-layer-load-balancer.html';
+    let downloads = 0;
+    await page.route('**/mermaid.min.js', route => {
+      downloads++;
+      return route.fulfill({ contentType: 'application/javascript', body:
+        'window.mermaid = {initialize() {}, run({nodes}) {for (const node of nodes) node.dataset.processed = "true";}}' });
+    });
+    await page.setViewportSize({width: 390, height: 600});
+    await page.goto(origin + article);
+    assert.equal(downloads, 0);
+    const blocks = page.locator('code.language-mermaid');
+    const total = await blocks.count();
+    assert.ok(total > 0);
+    await blocks.first().evaluate(el => el.scrollIntoView());
+    await page.waitForFunction(n => document.querySelectorAll('.mermaid[data-processed]').length === n, total);
+    assert.equal(downloads, 1);
     assert.deepEqual(errors, []);
     console.log(paths.length * 3 + ' layouts, filters, photo history and clipboard passed');
   } finally {

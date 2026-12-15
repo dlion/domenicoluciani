@@ -121,8 +121,7 @@ extra_js: [explore, photos]
                 data-photo-date="{{ taken | date: '%d %b %Y' }}"
                 data-photo-note-tag="{{ note_trail_tag | downcase | escape }}"
                 data-year="{{ photo_year }}"
-                data-tags="{{ tags_attr }}"
-                data-search="{{ location | append: ' ' | append: tags_attr | append: ' ' | append: photo_year | downcase | escape }}">
+                data-tags="{{ tags_attr }}">
           <button class="photo-frame photo-open" type="button" aria-label="Open photo{% if location %} from {{ location | escape }}{% endif %}, {{ taken | date: '%d %B %Y' }}" data-photo-open>
             {% assign variants = site.data.previews[web_src] %}
             <img class="photo-img" width="480" height="360"

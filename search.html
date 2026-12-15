@@ -168,7 +168,11 @@ hide_progress: true
     }
     input.addEventListener('input', runSearch);
     scopes.forEach(control => control.addEventListener('change', runSearch));
-    window.addEventListener('pageshow', restoreSearch);
+    // Begin a shared query before the first paint, without waiting for window.load.
+    restoreSearch();
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) return restoreSearch();
+    });
     window.addEventListener('popstate', restoreSearch);
   })();
 </script>

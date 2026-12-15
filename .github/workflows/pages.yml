@@ -64,6 +64,14 @@ jobs:
           bundle exec ruby scripts/check-previews.rb --site
           bundle exec ruby tests/site.rb
           node tests/search.cjs
+      - name: Check responsive layouts and interactions before deployment
+        run: |
+          npm install --prefix "$RUNNER_TEMP/layout" --ignore-scripts --no-audit --no-fund playwright-core@1.66.0
+          python3 -m http.server 4000 --bind 127.0.0.1 --directory _site >"$RUNNER_TEMP/layout-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4000/ >/dev/null
+          NODE_PATH="$RUNNER_TEMP/layout/node_modules" node tests/layout.cjs
       # upload-pages-artifact v4 excludes dot directories, including WebFinger.
       - name: Package Pages with .well-known
         run: |

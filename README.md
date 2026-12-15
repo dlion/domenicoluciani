@@ -303,3 +303,17 @@ License & Notes
 
 ---
 This README is intentionally thorough so you can quickly recall how to use every feature without digging through templates.
+
+### Pre-deployment layout checks
+
+After building, serve `_site` on 127.0.0.1:4000. With Google Chrome installed, run:
+
+```sh
+layout_dir=$(mktemp -d)
+npm install --prefix "$layout_dir" --ignore-scripts playwright-core@1.66.0
+NODE_PATH="$layout_dir/node_modules" node tests/layout.cjs
+```
+
+The Pages build checks three widths, heading visibility, the fallback for the embedded tweet,
+filter resets, photo history and clipboard feedback. The test blocks external requests.
+The live social widget still needs a browser check when its provider changes.

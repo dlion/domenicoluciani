@@ -129,18 +129,6 @@ updated: 2025-05-10
 
 Notes
 - Hero image: local paths are resolved via `relative_url`. Remote Unsplash/Pexels images get automatic `srcset` for responsive loading.
-- Drafts & scheduled posts:
-Run from the repository root. Only the title is required to start.
-
-    scripts/new-post.sh "CI/CD & observability" --description "Tracing a release" --tags ci,go
-    bundle exec jekyll serve --drafts --host 127.0.0.1 --livereload
-
-Write the article, then validate the draft without moving it. Add a local cover with --cover /assets/images/covers/example.jpg if needed.
-
-    ruby scripts/post.rb check _drafts/ci-cd-observability.md
-    ruby scripts/post.rb publish _drafts/ci-cd-observability.md
-
-Publish moves the draft into _posts using today's Madrid date. Both commands accept a final YYYY-MM-DD argument. Match any date in the front matter. A future date needs another build after that time. Review the generated path and commit just the post and its assets. Push to gh-pages to deploy. No Git commands run automatically.
 - The post footer will show:
   - Tags (as hashtag links)
   - Discuss links (HN/Reddit) if defined
@@ -148,6 +136,53 @@ Publish moves the draft into _posts using today's Madrid date. Both commands acc
   - A “Subscribe via RSS” link
   - The authorship link and Ko-fi link
 - Reading time and date are automatically computed.
+
+Drafting and publishing articles
+--------------------------------
+
+Run these commands from the repository root. **You can go straight to `publish`.** It runs the same validation as `check` before moving the draft. If validation fails, fix the reported errors in the draft and run `publish` again.
+
+### Create and preview a draft
+
+Only the title is required to create a draft. You can also pass `--description`, `--tags` and `--cover /assets/images/covers/example.jpg`.
+
+```sh
+scripts/new-post.sh "CI/CD & observability" --description "Tracing a release" --tags ci,go
+```
+
+Write the article in `_drafts/ci-cd-observability.md`. To preview it locally, run the following command and open [localhost:4000](http://localhost:4000/). Stop the server with Ctrl+C when finished.
+
+```sh
+bundle exec jekyll serve --drafts --host 127.0.0.1 --livereload
+```
+
+### Publish when ready
+
+```sh
+ruby scripts/post.rb publish _drafts/ci-cd-observability.md
+```
+
+On success, the script moves the draft to `_posts/YYYY-MM-DD-ci-cd-observability.md` and prints the path. Review and commit the post and its assets, then push to `gh-pages` to deploy. The script runs no Git commands.
+
+### Optional dry run
+
+Use `check` while editing to see validation errors or confirm the destination path without changing any files.
+
+```sh
+ruby scripts/post.rb check _drafts/ci-cd-observability.md
+```
+
+Both commands check that the draft has valid YAML, `layout: post`, a title, a description, a nonempty list of tags and a body. They reject drafts marked `published: false` or `draft: true`, missing local covers under `assets/` and existing destination files. Remote cover URLs are checked for format only.
+
+### Choose a publication date
+
+Both commands default to today's date in Madrid. Append `YYYY-MM-DD` to either command to choose another date. If the front matter includes `date`, its calendar day must match the chosen date.
+
+```sh
+ruby scripts/post.rb check _drafts/ci-cd-observability.md 2027-01-15
+```
+
+For a future post, trigger a new build on or after the publication time. Setting the date alone does not schedule a build.
 
 Short dated pages
 -----------------

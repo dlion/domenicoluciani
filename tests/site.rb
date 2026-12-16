@@ -33,6 +33,10 @@ unknown = reading_paths.flatten.uniq - slugs
 check(unknown.empty?, "Unknown reading path slugs: #{unknown.join(', ')}")
 articles.each do |path|
   article = doc(path)
+  check(!article.at_css('.post-content script[src^="http"], .post-content script[src^="//"], .post-content iframe[src^="http"]'), "Eager embed on #{path}")
+  article.css('.external-media').each do |media|
+    check(media.at_css('a[href^="https://"]') && article.at_css('script[src*="embeds.js"]'), "Missing embed fallback or loader on #{path}")
+  end
   if post_urls.include?(path)
     suggestions = article.css('.related-reading a').map { |a| a['href'] }
     check(suggestions.uniq.size == 2 && suggestions.size == 2 && (suggestions - (post_urls - [path])).empty?, "Invalid suggestions: #{path}")

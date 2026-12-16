@@ -490,8 +490,36 @@ blockquote.callout > p:first-child > strong:first-child {
   font: 650 1.05rem/1.55 Inter,sans-serif;
   color: color-mix(in srgb,var(--mark) 55%,var(--text));
 }
-.post-content .twitter-tweet { margin-inline:auto !important; max-width:100%; }
-.post-content .twitter-tweet iframe { margin-block:0; }
+.post-content .twitter-tweet {
+  margin: 2rem auto;
+  max-width: 40rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+.post-content .twitter-tweet p { color: var(--text); font-size: 1.1rem; }
+.post-content .external-media {
+  max-width: 40rem;
+  margin: 1.8rem auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .75rem 1.2rem;
+  font: 500 .9rem/1.6 Inter, sans-serif;
+}
+.external-media button {
+  background: none;
+  border: none;
+  padding: .3rem 0;
+  color: var(--entry-accent);
+  font: inherit;
+  cursor: pointer;
+}
+.external-media button::before { content: "▷  "; }
+.external-media:has(iframe) button::before { content: "×  "; }
+.external-media button:hover { text-decoration: underline; }
+.post-content .external-media iframe { width: 100%; height: 24rem; margin: 0 auto; }
+.external-media[data-provider="Instagram"] iframe { max-width: 32rem; height: 36rem; }
+.external-media[data-provider="YouTube"] iframe { aspect-ratio: 16/9; height: auto; }
 
 .post-content table:not(.rouge-table),
 .page-content table:not(.rouge-table) {

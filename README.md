@@ -175,13 +175,12 @@ Available variants: `.info`, `.warn`, `.error`, `.success`.
 ### 3) Headings anchors
 `h2`/`h3`/`h4` get an inline link icon. Clicking a heading (or the icon) copies/scrolls to the anchored section.
 
-### 4) Videos & iframes
-YouTube/Vimeo iframes automatically get 16:9 responsive styling:
-```html
-<div class="video">
-  <iframe src="https://www.youtube.com/embed/VIDEO_ID" allowfullscreen></iframe>
-  </div>
-```
+### 4) External media
+Use a standalone include with blank lines around it. The original link works in RSS and without JavaScript. The browser only contacts the provider when the reader opens the preview.
+
+    {% include embed.html provider="YouTube" id="Gq0UuH5bqmA" title="ItalianCoders" %}
+
+Other providers are Instagram (post shortcode), Credly (badge UUID) and asciinema (recording ID). For tweets, quote the text and link to the original.
 
 ### 5) Mermaid diagrams
 - Use a fenced code block labelled `mermaid`:

@@ -1,0 +1,22 @@
+{%- assign key = include.id | url_encode -%}
+{%- case include.provider -%}
+  {%- when 'YouTube' -%}
+    {%- assign original = 'https://www.youtube.com/watch?v=' | append: key -%}
+    {%- assign frame = 'https://www.youtube-nocookie.com/embed/' | append: key -%}
+  {%- when 'Instagram' -%}
+    {%- assign original = 'https://www.instagram.com/p/' | append: key | append: '/' -%}
+    {%- assign frame = original | append: 'embed/' -%}
+  {%- when 'Credly' -%}
+    {%- assign original = 'https://www.credly.com/badges/' | append: key | append: '/public_url' -%}
+    {%- assign frame = 'https://www.credly.com/embedded_badge/' | append: key -%}
+  {%- when 'asciinema' -%}
+    {%- assign original = 'https://asciinema.org/a/' | append: key -%}
+    {%- assign frame = original | append: '/iframe?fit=width' -%}
+  {%- else -%}
+    {%- assign frame = nil -%}
+{%- endcase -%}
+{% if frame %}
+<div class="external-media" data-frame="{{ frame | escape }}" data-provider="{{ include.provider }}">
+  <a href="{{ original | escape }}">{{ include.title | escape }} on {{ include.provider }} ↗</a>
+</div>
+{% endif %}

@@ -59,6 +59,14 @@ async function run() {
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     await page.locator('#themeToggle').click();
 
+    await page.goto(origin + '/2020/12/03/sviluppatori-italiani-estero.html');
+    const embed = page.locator('.external-media');
+    assert.equal(await embed.locator('iframe').count(), 0);
+    await embed.locator('button').click();
+    assert.equal(await embed.locator('iframe').getAttribute('src'), 'https://www.youtube-nocookie.com/embed/Gq0UuH5bqmA');
+    await embed.locator('button').click();
+    assert.equal(await embed.locator('iframe').count(), 0);
+
     for (const section of ['notes', 'photos']) {
       await page.goto(origin + '/' + section + '/?q=zzzzzzzzzzzzzz');
       await page.locator('.explore-empty a').click();

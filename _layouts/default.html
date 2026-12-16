@@ -16,7 +16,7 @@ layout: none
       })();
     </script>
     <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=4' | relative_url }}"></script>
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=53' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=54' | relative_url }}">
 
     {% if content contains 'class="home-hero"' or content contains 'class="post-list"' %}
       <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}">
@@ -183,6 +183,9 @@ layout: none
     {% endif %}
     {% if content contains 'highlighter-rouge' and content contains '<pre' %}
       <script data-cfasync="false" src="{{ '/assets/js/code.js' | relative_url }}" defer></script>
+    {% endif %}
+    {% if content contains 'class="external-media"' %}
+      <script src="{{ '/assets/js/embeds.js' | relative_url }}" defer></script>
     {% endif %}
     <script data-cfasync="false" src="{{ '/assets/js/main.js?v=8' | relative_url }}" defer></script>
   </body>

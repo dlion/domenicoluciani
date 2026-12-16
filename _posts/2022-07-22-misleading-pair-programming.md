@@ -18,7 +18,7 @@ I'd like to clarify why those complaints are misleading and why you shouldn't wr
 ----
 
 ## It's tiring!
-<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Do you use pair programming? How do you do it?<br><br>It often feels like a more tiring way to move slower to me. Great for solving gnarly bugs together, but not for coding.</p>&mdash; Swizec Teller encouraging you to Be An Expert (@Swizec) <a href="https://twitter.com/Swizec/status/1363938310276583430?ref_src=twsrc%5Etfw">February 22, 2021</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Do you use pair programming? How do you do it?<br><br>It often feels like a more tiring way to move slower to me. Great for solving gnarly bugs together, but not for coding.</p>&mdash; Swizec Teller encouraging you to Be An Expert (@Swizec) <a href="https://twitter.com/Swizec/status/1363938310276583430?ref_src=twsrc%5Etfw">February 22, 2021</a></blockquote>
 
 I read the complaint that 8 hours of pair programming is a nightmare. It is ruining their life, draining all their mental energies, and making them brainless at the end of the day.   
 I mean, pairing IS tiring, and our job IS tiring, BUT let me tell you a thing, and I want to make it clear:  

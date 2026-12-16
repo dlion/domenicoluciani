@@ -324,3 +324,9 @@ NODE_PATH="$layout_dir/node_modules" node tests/layout.cjs
 The Pages build checks three widths, heading visibility, the fallback for the embedded tweet,
 filter resets, photo history and clipboard feedback. The test blocks external requests.
 The live social widget still needs a browser check when its provider changes.
+
+### Weekly external link check
+
+In GitHub Actions, open **Check external links** and select **Run workflow** to check immediately. It also runs on Mondays at 05:23 UTC and when the checker changes. Open the run summary or download the external-links artifact within 30 days.
+
+The report groups outbound links by generated page. Ignore the link-sources prefix when locating the page. Share actions, internal URLs and fragments are excluded. Responses 401, 403 and 429 are inconclusive and ignored. Confirm failures manually before editing historical content. This job is independent of Pages.

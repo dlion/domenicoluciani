@@ -1,0 +1,58 @@
+name: Check external links
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths:
+      - '.github/workflows/external-links.yml'
+      - 'scripts/external-links.rb'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: garden-external-links
+  cancel-in-progress: false
+
+jobs:
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4.1'
+          bundler-cache: true
+      - name: Collect links from published content
+        env:
+          JEKYLL_ENV: production
+        run: |
+          bundle exec jekyll build
+          bundle exec ruby scripts/prune-archive.rb
+          bundle exec ruby scripts/external-links.rb
+      - name: Check public destinations
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
+        with:
+          token: ''
+          args: >-
+            --no-progress --exclude-all-private --max-concurrency 8
+            --timeout 15 --max-retries 2 --accept '200..=299,401,403,429'
+            './link-sources/**/*.html'
+          output: lychee/out.md
+          jobSummary: true
+          fail: true
+          failIfEmpty: true
+      - name: Save link report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: external-links
+          path: lychee/out.md
+          retention-days: 30
+          if-no-files-found: warn

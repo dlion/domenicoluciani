@@ -12,7 +12,7 @@ const paths = ['/', '/page/2/', '/about/', '/now/', '/someday/', '/rss/', '/stat
 async function run() {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
-    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    const page = await browser.newPage({ colorScheme: 'light', reducedMotion: 'reduce' });
     page.setDefaultTimeout(5000);
     await page.route('**/*', route => new URL(route.request().url()).origin === origin
       ? route.continue() : route.abort());
@@ -40,8 +40,24 @@ async function run() {
         if (path === pair) assert.ok(layout.offset <= 1, context + ': off-center embed');
         if (path === dns) assert.ok(await page.locator('.code-toolbar').first().isVisible(), context);
         if (path === physics) assert.ok(await page.locator('.byline-author').isVisible(), context);
+        for (const theme of ['dark', 'light']) {
+          await page.emulateMedia({ colorScheme: theme });
+          await page.waitForFunction(value => document.documentElement.dataset.theme === value, theme);
+          assert.ok(await page.evaluate(() => {
+            const root = document.documentElement;
+            const style = getComputedStyle(root);
+            return root.scrollWidth <= root.clientWidth + 1 &&
+              style.colorScheme === root.dataset.theme &&
+              document.querySelector('meta[name="theme-color"]').content === style.getPropertyValue('--bg').trim();
+          }), context + ' in ' + theme);
+        }
       }
     }
+
+    await page.locator('#themeToggle').click();
+    await page.reload();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    await page.locator('#themeToggle').click();
 
     for (const section of ['notes', 'photos']) {
       await page.goto(origin + '/' + section + '/?q=zzzzzzzzzzzzzz');
@@ -50,6 +66,8 @@ async function run() {
       assert.equal(await page.locator('.explore-empty').isVisible(), false);
     }
     await page.locator('[data-photo-open]').first().click();
+    assert.ok(await page.locator('#photoViewer').evaluate(dialog =>
+      getComputedStyle(dialog).backgroundColor === getComputedStyle(document.documentElement).backgroundColor));
     const photo = page.url();
     await page.locator('[data-photo-next]').click();
     assert.notEqual(page.url(), photo);

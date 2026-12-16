@@ -1,45 +1,39 @@
-(function() {
+(function () {
   const root = document.documentElement;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const button = document.getElementById('themeToggle');
+  const meta = document.querySelector('meta[name="theme-color"]');
 
-  function getCSSValue(name) {
-    try { return (window.getComputedStyle(root).getPropertyValue(name) || '').trim(); }
-    catch (e) { return ''; }
+  function preference() {
+    try {
+      const value = localStorage.getItem('appearance') || localStorage.getItem('theme');
+      if (value === 'dark' || value === 'light') return value;
+    } catch {}
+    return system.matches ? 'dark' : 'light';
   }
 
-  function setThemeColor(finalColor) {
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const button = document.getElementById('themeToggle');
+  function apply(theme) {
+    const changed = root.dataset.theme !== theme;
+    root.dataset.theme = theme;
     if (button) {
-      button.title = finalColor === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      button.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
       button.setAttribute('aria-label', button.title);
     }
-    if (!meta) return true;
-    const bg = getCSSValue('--bg');
-    if (bg) meta.setAttribute('content', bg);
-    const text = getCSSValue('--text');
-    if (bg) root.style.backgroundColor = bg;
-    if (text) root.style.color = text;
-    root.style.colorScheme = finalColor;
-    return true;
+    if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+    if (changed) document.dispatchEvent(new CustomEvent('theme:change', { detail: theme }));
   }
 
-  function applyTheme(isDark, persist) {
-    var finalColor = isDark ? 'dark' : 'light'
-    root.setAttribute('data-theme', finalColor);
-    setThemeColor(finalColor);
-    if (persist) { try { localStorage.setItem('appearance', finalColor); } catch {} }
-    try { document.dispatchEvent(new CustomEvent('theme:change', { detail: finalColor })); } catch {}
-  }
-
-  setThemeColor(root.dataset.theme);
-
-  window.addEventListener('DOMContentLoaded', () => {
-    const btn = document.getElementById('themeToggle');
-    if (btn) {
-      btn.addEventListener('click', () => {
-        applyTheme(root.getAttribute('data-theme') !== 'dark', true);
-      });
-    }
-  }, { once: true });
+  apply(preference());
+  button?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('appearance', next); } catch {}
+    apply(next);
+  });
+  system.addEventListener('change', () => apply(preference()));
+  window.addEventListener('storage', event => {
+    if ([null, 'appearance', 'theme'].includes(event.key)) apply(preference());
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) apply(preference());
+  });
 })();
-

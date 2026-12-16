@@ -130,7 +130,7 @@
   max-height: 98dvh;
   padding: 0;
   border: none;
-  background: transparent;
+  background: var(--bg);
   color: var(--text);
   font: 500 .9rem/1.45 Inter, system-ui, sans-serif;
   --ink: var(--link);

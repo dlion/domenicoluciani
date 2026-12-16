@@ -106,10 +106,11 @@ html[data-theme="dark"] { color-scheme: dark; }
   --code-punctuation: #586681;
 
   /* Callouts */
-  --callout-warn: #f97316;
-  --callout-error: #ef4444;
+  --entry-accent: #0f766e;
+  --callout-warn: #ad460b;
+  --callout-error: #bd2436;
   --callout-info: #2563eb;
-  --callout-success: #16a34a;
+  --callout-success: #14733a;
 }
 
 html[data-theme="dark"] {
@@ -125,9 +126,6 @@ html[data-theme="dark"] {
   --code-surface: #1a2134;
   --code-border: rgba(102,118,149,0.25);
   --code-text: #f2f4ff;
-  --code-pad-y: 1.05rem;
-  --code-pad-x: 1.3rem;
-  --code-gutter-width: 2.75rem;
 
   --code-comment: #95a2c2;
   --code-keyword: #b692ff;

@@ -12,11 +12,11 @@ layout: none
       (function () {
         var stored;
         try { stored = localStorage.getItem('appearance') || localStorage.getItem('theme'); } catch {}
-        document.documentElement.dataset.theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = ['dark', 'light'].includes(stored) ? stored : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       })();
     </script>
-    <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=3' | relative_url }}"></script>
-    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=52' | relative_url }}">
+    <script data-cfasync="false" defer src="{{ '/assets/js/theme.js?v=4' | relative_url }}"></script>
+    <link rel="stylesheet" href="{{ '/assets/css/main.css?v=53' | relative_url }}">
 
     {% if content contains 'class="home-hero"' or content contains 'class="post-list"' %}
       <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}">
@@ -89,7 +89,7 @@ layout: none
     {% endif %}
     {% if page.extra_css %}
       {% for css in page.extra_css %}
-        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=18' | relative_url }}">
+        <link rel="stylesheet" href="{{ '/assets/css/' | append: css | append: '.css?v=19' | relative_url }}">
       {% endfor %}
     {% endif %}
     <noscript><style>

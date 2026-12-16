@@ -21,6 +21,6 @@ layout: page
 - [Lesson 4 - Microservices: Distributed Logging (posted Feb 12, 2018) - Developer to Architect - Mark Richards](https://developertoarchitect.com/lessons/lesson4.html)
 - [Lesson 20 - Integration Architecture: Shared Database (posted June 4, 2018) - Developer to Architect - Mark Richards](https://developertoarchitect.com/lessons/lesson20.html)
 - [Surviving Continuous Deployment in Distributed Systems - oooops.dev](https://oooops.dev/2021/07/30/surviving-continuous-deployment-in-distributed-systems/)
-- [Tammer Saleh : Stop Looking for Trouble](http://tammersaleh.com/posts/stop-looking-for-trouble/)
+- [Tammer Saleh : Stop Looking for Trouble](https://web.archive.org/web/20230128011744/http://tammersaleh.com/posts/stop-looking-for-trouble/)
 - [Learning is Remembering](https://saveall.ai/blog/learning-is-remembering)
 - [VMware Tanzu Application Platform: How Can It Help You? - YouTube](https://www.youtube.com/watch?v=H6rbIkaJ1xc)

@@ -12,4 +12,4 @@ layout: page
 - [SQL Query Optimization: Understanding Key Principle](https://hinty.io/devforth/sql-query-optimization-understanding-key-principle/)
 - [Get your work recognized: write a brag document](https://jvns.ca/blog/brag-documents/)
 - [On navigating a large codebase - RoyalSloth](https://blog.royalsloth.eu/posts/on-navigating-a-large-codebase/)
-- [The Method of Loci: Build Your Memory Palace](https://fs.blog/2021/06/memory-palace/)
+- [The Method of Loci: Build Your Memory Palace](https://web.archive.org/web/20210813094017/https://fs.blog/2021/06/memory-palace/)

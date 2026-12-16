@@ -30,4 +30,4 @@ layout: page
 - [(27) Lesson 7 - Analyzing Architecture: Structural Decay - YouTube](https://www.youtube.com/watch?v=gHLqroFX2Eg)
 - [(27) Lesson 8 - Analyzing Architecture: Components - YouTube](https://www.youtube.com/watch?v=jrohK2unyE8)
 - [Understanding Everything - by Ben Follington](https://shimmeringvoid.substack.com/p/understanding-everything?ref=dsebastien.net)
-- [The "not creative" trap - Robert Birming](https://robert.bearblog.dev/the-not-creative-trap/)
+- [The "not creative" trap - Robert Birming](https://web.archive.org/web/20240619163127/https://robert.bearblog.dev/the-not-creative-trap/)

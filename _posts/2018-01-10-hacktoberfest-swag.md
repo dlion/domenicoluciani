@@ -33,7 +33,7 @@ between 1 and 31 October.
 
 ## Some stats
 
-You can check your status using tools like [Hacktoberfest Checker](https://hacktoberfestchecker.herokuapp.com), for example here my stats by the last year:
+I used [Hacktoberfest Checker (archived)](https://web.archive.org/web/20181031064338/https://hacktoberfestchecker.herokuapp.com/) to track my progress. Here are my stats from last year:
 
 ![hackstats]({{ '/assets/images/posts/hackstats.png' | relative_url }})
 
@@ -47,7 +47,7 @@ it allows to you to learn from the best and to become one of them, it allows to 
 Today is a big opportunity that not everyone can have, you can have the opportunity to work with people who works in Google, Amazon, Facebook, Netflix, etc. and learn from all of them, it is huge, doesn't it? As a plus you can even receive swag and thanks for your help so why don't do it?
 Let's do some Pull Request and good Hacktoberfest to everyone!
 
-> Today I've got some swag from @thedigitalocean and @github for the #hacktoberfest, thank you all ~ #programming #codinglife #tech #coding #code #github #programmer #computerscience #workspace #softwareengineer #softwaredeveloper #swagswag #tshirt #swag #opensource
+> Today I've got some swag from [@thedigitalocean](https://github.com/digitalocean) and @github for the #hacktoberfest, thank you all ~ #programming #codinglife #tech #coding #code #github #programmer #computerscience #workspace #softwareengineer #softwaredeveloper #swagswag #tshirt #swag #opensource
 
 {% include embed.html provider="Instagram" id="Bdw4g0NlAWX" title="Hacktoberfest 2017" %}
 

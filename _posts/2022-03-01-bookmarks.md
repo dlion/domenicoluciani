@@ -10,7 +10,7 @@ layout: page
 
 - [Design Insights from Unit Testing – Victor Rentea](https://victorrentea.ro/blog/design-insights-from-unit-testing/)
 - [Making Extreme Programming Work for Remote Teams](https://tanzu.vmware.com/content/blog/extreme-programming-remote-teams)
-- [No, Not Everyone Should Meditate - The Blog of Josh Simmons](https://www.joshcsimmons.com/posts/no-not-everyone-should-meditate)
+- [No, Not Everyone Should Meditate - The Blog of Josh Simmons](https://web.archive.org/web/20220302201538/https://www.joshcsimmons.com/posts/no-not-everyone-should-meditate)
 - [Victor Rentea - Evolving a Clean, Pragmatic Architecture – A Software Crafter’s Guide - YouTube](https://www.youtube.com/watch?v=tMHO7_RLxgQ&list=PLggcOULvfLL_MfFS_O0MKQ5W_6oWWbIw5&index=5)
 - [ObjectMother](https://martinfowler.com/bliki/ObjectMother.html)
 - [download](https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.18.4710&rep=rep1&type=pdf)

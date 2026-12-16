@@ -1,6 +1,6 @@
 ---
 title: May 2018 - Bookmarks
-description: "Bookmarks for May 2018: 13 links - SOLID Design principles : Software archite...; Understanding SOLID Principles: Open Close..., and more."
+description: "Bookmarks for May 2018: 12 links - SOLID Design principles : Software archite...; Understanding SOLID Principles: Open Close..., and more."
 layout: page
 tags:
 - bookmarks
@@ -18,6 +18,5 @@ cover: "/assets/images/covers/bookmark.png"
 * [Software Testing Anti-patterns · Codepipes Blog](http://blog.codepipes.com/testing/software-testing-antipatterns.html)
 * [TestPyramid](https://martinfowler.com/bliki/TestPyramid.html)
 * [Blazing Fast Microservice with Go and Lambda – Travelex Tech Blog](https://blog.travelex.io/blazing-fast-microservice-with-go-and-lambda-d30d95290f28)
-* [Become a Hacker: How to Create Your First Exploit - YouTube](https://www.youtube.com/watch?v=U2mpUQTWRhI)
 * [When Writing Unit Tests, Don't Use Mocks - SendGrid](https://sendgrid.com/blog/when-writing-unit-tests-dont-use-mocks/)
 * [How to Write Better Unit Tests in Go Using Mocks – ITNEXT](https://itnext.io/how-to-write-better-unit-tests-in-go-using-mocks-4dd05e867b17)

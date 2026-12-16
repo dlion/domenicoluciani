@@ -32,7 +32,7 @@ It was just a matter of challenging myself, nothing more 🤭 so my advice is to
 
 ## Why did I focus on AWS?
 
-I work at [VMware Tanzu Labs](https://tanzu.vmware.com/labs) right now, and we often jump from one project to another; it's always fun and it gives the possibility to work on different things and don't get bored. 🤩   
+I work at [VMware Tanzu Labs](https://web.archive.org/web/20230818115009/https://tanzu.vmware.com/labs) right now, and we often jump from one project to another; it's always fun and it gives the possibility to work on different things and don't get bored. 🤩<br>
 One thing that I noticed was that during my career I've always been facing AWS architectures at least once per year.
 
 > At least one client had their ecosystem on AWS.

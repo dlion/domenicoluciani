@@ -18,7 +18,7 @@ Last year I made 6 pull requests, one for a tool who help recruiters to [find ho
 
 Of course after that all of my PRs have been merged, so I received my swag:
 
-> Another year another gift for the #Hacktoberfest, thank you @thedigitalocean ~ #hacktoberfest #programming #programmer #coding #coder #programminglife #computerscience #cs #codeismylife #html #javascript #developer #development #dev #developerslife #codingpics #science #github #gift #enterpreneur #ideas #opensource
+> Another year another gift for the #Hacktoberfest, thank you [@thedigitalocean](https://github.com/digitalocean) ~ #hacktoberfest #programming #programmer #coding #coder #programminglife #computerscience #cs #codeismylife #html #javascript #developer #development #dev #developerslife #codingpics #science #github #gift #enterpreneur #ideas #opensource
 
 {% include embed.html provider="Instagram" id="BsXdhmdlK6m" title="Hacktoberfest 2018" %}
 of course I'm going to partecipate to the next hacktoberfest, so see you in October for the next event!

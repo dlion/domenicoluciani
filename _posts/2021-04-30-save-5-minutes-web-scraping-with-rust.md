@@ -13,7 +13,7 @@ hn_url: "https://news.ycombinator.com/item?id=27365846"
 Often I read that for simple tasks Rust is not a good choice. Go is more adopted when we need to create a small script to automatize our jobs. But is it true?
 
 So far, I have been in Spain for two years, and now I can consider myself fully on-boarded. I learned Spanish, I have my residency here, and I have my Spanish telephone number.   
-The company that I chose is [Lycamobile](https://www.lycamobile.es/), it's cheap, and it has the minimum requirements to live without any[^1] problem.   
+The company that I chose is [Lycamobile](https://web.archive.org/web/20210501055450/https://www.lycamobile.es/es/), it's cheap, and it has the minimum requirements to live without any[^1] problem.<br>
 The website tho has a problem with the login: I can't copy-paste my credentials. Besides that, in general, the UI it's a mess, and it's pretty slow, especially when you log in and want to see your data, but as I said, it's cheap.   
 Every time I want to see how much money/internet data I still have, I have to spend some time to get my creds and access my profile. It's very annoying, so I thought to automatize this process by getting that info directly in my shell with one execution. Of course, I decided to use Rust for this job.
 

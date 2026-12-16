@@ -10,9 +10,9 @@ layout: page
 
 - [Golang UK Conference 2016 - Dave Cheney - SOLID Go Design - YouTube](https://www.youtube.com/watch?v=zzAdEt3xZ1M)
 - [Hacker0x01/hacker101: Hacker101](https://github.com/Hacker0x01/hacker101)
-- [Functional Go? - Francesc Campoy Flores at dotGo 2015](https://www.dotconferences.com/2015/11/francesc-campoy-flores-functional-go)
+- [Functional Go? - Francesc Campoy Flores at dotGo 2015](https://www.youtube.com/watch?v=ouyHp2nJl0I)
 - [Introduction to Go Modules – Roberto Selbach](https://roberto.selbach.ca/intro-to-go-modules/)
-- [Make mobile programming fun (again) - Elias Naur at dotGo 2016](https://www.dotconferences.com/2016/10/elias-naur-make-mobile-programming-fun-again)
+- [Make mobile programming fun (again) - Elias Naur at dotGo 2016](https://www.youtube.com/watch?v=QfFwceFo97E)
 - [Remote versus Co-located Work](https://martinfowler.com/articles/remote-or-co-located.html#RemotenessAndAgile)
 - [Securing Cookies in Go - Calhoun.io](https://www.calhoun.io/securing-cookies-in-go/)
 - [CQRS](https://martinfowler.com/bliki/CQRS.html)

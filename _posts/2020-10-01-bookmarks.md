@@ -8,7 +8,7 @@ layout: page
 ---
 
 
-- [How to become a native English speaker](https://vasilishynkarenka.com/how-to-become-a-native-english-speaker/)
+- [How to become a native English speaker](https://web.archive.org/web/20201021071346/https://vasilishynkarenka.com/how-to-become-a-native-english-speaker/)
 - [My 3 revenue streams as a developer - by Mehdi Farsi - The Developer’s Journey - Oct, 2020 - Medium](https://medium.com/the-developers-journey/my-3-revenue-streams-as-a-developer-without-freelance-work-c5135dfa515d)
 - [How to answer questions in a helpful way](https://jvns.ca/blog/answer-questions-well/)
 - [Checked Exceptions are Evil](https://phauer.com/2015/checked-exceptions-are-evil/)

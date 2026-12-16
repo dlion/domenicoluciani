@@ -69,7 +69,7 @@ Recently I've had a workshop here @[ThoughtWorks](https://thoughtworks.com) run 
     
 Of course, the topic is huge, and it should require more words and use cases to be fully understood. I'll leave here a list of resources you can find helpful to go deeper.
 
-* [Data as a Product webinar](https://www.thoughtworks.com/webinar/data-as-a-product#recording) by [Zhamak Dehghani](https://twitter.com/zhamakd)
+* [Data as a Product webinar](https://www.thoughtworks.com/en-us/about-us/events/webinars/core-principles-of-data-mesh/data-as-a-product#recording) by [Zhamak Dehghani](https://twitter.com/zhamakd)
 * [How to Move Beyond a Monolithic Data Lake to a Distributed Data Mesh](https://martinfowler.com/articles/data-monolith-to-mesh.html) by Zhamak Dehghani
 * [Data Mesh Principles and Logical Architecture](https://martinfowler.com/articles/data-mesh-principles.html) by Zhamak Dehghani
 * [Data Mesh in Practice: How Europe's Leading Online Platform for Fashion Goes Beyond the Data Lake](https://databricks.com/session_eu20/data-mesh-in-practice-how-europes-leading-online-platform-for-fashion-goes-beyond-the-data-lake) by Max Schultze and Arif Wider

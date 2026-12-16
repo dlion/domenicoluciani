@@ -97,7 +97,7 @@ And finally, after so many years, I was a paid open-source contributor. I was so
 
 ### Back to Labs
 
-Months have passed now, and I'm back at [Tanzu Labs](https://tanzu.vmware.com/labs), happy to have had the time to help this amazing team and learn about Buildpacks internals.   
+Months have passed now, and I'm back at [Tanzu Labs](https://web.archive.org/web/20230818115009/https://tanzu.vmware.com/labs), happy to have had the time to help this amazing team and learn about Buildpacks internals.<br>
 It was an amazing experience I'd try again in the future.
 
 ## Some of my contributions:

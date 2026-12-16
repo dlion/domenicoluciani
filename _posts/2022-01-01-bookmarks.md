@@ -9,7 +9,7 @@ layout: page
 
 
 - [Don’t start with microservices – monoliths are your friend – Arnold Galovics](https://arnoldgalovics.com/microservices-in-production/)
-- [Telling the good stuff you know](https://vasilishynkarenka.com/feynman/)
+- [Telling the good stuff you know](https://web.archive.org/web/20210803182600/https://vasilishynkarenka.com/feynman/)
 - [Stop. Write a Learning Test. - The Code Whisperer](https://blog.thecodewhisperer.com/permalink/when-to-write-learning-tests)
 - [New tool: Mess with DNS!](https://jvns.ca/blog/2021/12/15/mess-with-dns/)
 - [Doing Well by Doing Bad: Writing Bad Code with Go Part 2 - by Jon Bodner - Capital One Tech - Medium](https://medium.com/capital-one-tech/doing-well-by-doing-bad-writing-bad-code-with-go-part-2-e270d305c9f7)

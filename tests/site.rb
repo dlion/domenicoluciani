@@ -283,3 +283,5 @@ articles.each do |path|
 end
 
 puts "#{urls.size} URLs, #{articles.size} articles, #{notes.size} notes, RSS, garden and draft checks passed"
+
+require_relative 'posts'

@@ -130,10 +130,17 @@ updated: 2025-05-10
 Notes
 - Hero image: local paths are resolved via `relative_url`. Remote Unsplash/Pexels images get automatic `srcset` for responsive loading.
 - Drafts & scheduled posts:
-  - Run `scripts/new-post.sh "CI/CD & observability"` from the repository root. Preview with `bundle exec jekyll serve --drafts`. To publish, fill in description and tags, then move the file to `_posts/YYYY-MM-DD-slug.md`.
-  - You can create `_drafts/your-post.md` (no date). It won’t be published by GitHub Pages.
-  - Or keep posts under `_posts/` and add `published: false` to hide them.
-  - To schedule a post, set a future `date:`. GitHub Pages only publishes when the date is reached (default `future: false`).
+Run from the repository root. Only the title is required to start.
+
+    scripts/new-post.sh "CI/CD & observability" --description "Tracing a release" --tags ci,go
+    bundle exec jekyll serve --drafts --host 127.0.0.1 --livereload
+
+Write the article, then validate the draft without moving it. Add a local cover with --cover /assets/images/covers/example.jpg if needed.
+
+    ruby scripts/post.rb check _drafts/ci-cd-observability.md
+    ruby scripts/post.rb publish _drafts/ci-cd-observability.md
+
+Publish moves the draft into _posts using today's Madrid date. Both commands accept a final YYYY-MM-DD argument. Match any date in the front matter. A future date needs another build after that time. Review the generated path and commit just the post and its assets. Push to gh-pages to deploy. No Git commands run automatically.
 - The post footer will show:
   - Tags (as hashtag links)
   - Discuss links (HN/Reddit) if defined
